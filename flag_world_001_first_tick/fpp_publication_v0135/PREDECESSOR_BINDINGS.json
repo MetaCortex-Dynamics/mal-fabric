@@ -1,0 +1,22 @@
+{
+  "schema": "FPP_V0135_PREDECESSOR_BINDINGS_001",
+  "relation": "Promoted wording successor; original v0.1.32 and 284 sets preserved unchanged.",
+  "predecessors": [
+    {
+      "commit": "ed285554a83863e288aa3247ced3991705097b4c",
+      "path": "flag_world_001_first_tick/fpp_recombination_discharge_v0132/SHA256SUMS",
+      "sha256": "34EFAFF867086FF6A727ED346AEBE8A120557051A727D77AC07F8A0701E4FE2B",
+      "bytes": 7311,
+      "verified_manifest_entries": 74
+    },
+    {
+      "commit": "dfbbffe03fc97796ee78c7eb6eaec93a70196c6a",
+      "path": "flag_world_001_first_tick/substrate_witness_of_shed_284/SHA256SUMS",
+      "sha256": "847FE3731201A6278E214C066D7E7FE64838D452CF5CA5B492D7A149A20E7F20",
+      "bytes": 72022,
+      "verified_manifest_entries": 534
+    }
+  ],
+  "previous_public_main": "75a5c82214fe21034a3497830bcdefd3be220e6f",
+  "scope": "Hash association only; no Metis equivalence, status or execution change; 038 untouched."
+}
