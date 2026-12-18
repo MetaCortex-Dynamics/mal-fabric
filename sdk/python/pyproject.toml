@@ -1,0 +1,22 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "metacortex-fabricspec"
+version = "0.1.0a1"
+description = "Local FabricSpec editing and deterministic replay preview"
+requires-python = ">=3.11"
+readme = "README.md"
+license-files = ["LICENSE", "UPSTREAM.md"]
+
+[project.scripts]
+fabric = "fabricspec.cli:main"
+fabricspec = "fabricspec.cli:main"
+
+[tool.setuptools]
+packages = ["fabricspec"]
+include-package-data = false
+
+[tool.setuptools.package-data]
+fabricspec = ["vendor.sha256","examples/*.json","vendor/*/*.py","vendor/*/*.md","vendor/*/*.json","vendor/*/evidence/*.json"]

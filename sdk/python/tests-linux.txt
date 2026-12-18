@@ -1,0 +1,25 @@
+test_P01_reopen_and_digest (test_platform.Platform.test_P01_reopen_and_digest) ... ok
+test_P02_confluent (test_platform.Platform.test_P02_confluent) ... ok
+test_P03_drag_and_move (test_platform.Platform.test_P03_drag_and_move) ... ok
+test_P04_idempotent (test_platform.Platform.test_P04_idempotent) ... ok
+test_P05_invalid_target (test_platform.Platform.test_P05_invalid_target) ... ok
+test_P06_crossings (test_platform.Platform.test_P06_crossings) ... ok
+test_P07_second_process_stale (test_platform.Platform.test_P07_second_process_stale) ... ok
+test_P08_atomic_batch_and_mismatch (test_platform.Platform.test_P08_atomic_batch_and_mismatch) ... ok
+test_P09_consumed (test_platform.Platform.test_P09_consumed) ... ok
+test_P10_no_hot_swap (test_platform.Platform.test_P10_no_hot_swap) ... ok
+test_P11_two_process_replay (test_platform.Platform.test_P11_two_process_replay) ... ok
+test_P12_terminal (test_platform.Platform.test_P12_terminal) ... ok
+test_P13_copy_digest (test_platform.Platform.test_P13_copy_digest) ... ok
+test_P14_cli_parity (test_platform.Platform.test_P14_cli_parity) ... ok
+test_P15_intent_and_import (test_platform.Platform.test_P15_intent_and_import) ... ok
+test_behavior (test_platform.Platform.test_behavior) ... ok
+test_disconnect_and_return (test_platform.Platform.test_disconnect_and_return) ... ok
+test_pending_and_reject (test_platform.Platform.test_pending_and_reject) ... ok
+test_restore_receipt (test_platform.Platform.test_restore_receipt) ... ok
+test_two_writers (test_platform.Platform.test_two_writers) ... ok
+
+----------------------------------------------------------------------
+Ran 20 tests in 2.310s
+
+OK
