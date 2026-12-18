@@ -1,0 +1,11 @@
+VCD info: dumpfile build/worker/trace.vcd opened for output.
+cycle=80 post=51a7c0de ready=1 pending=00
+cycle=113 post=deadbeef ready=0 pending=01
+cycle=146 take=01 pending_before=01
+cycle=176 take=01 pending_before=00
+cycle=233 take=10 pending_before=00
+cycle=292 post=51a7c0de ready=1 pending=00
+cycle=329 take=10 pending_before=01
+cycle=347 take=01 pending_before=01
+PASS RV32I readers=01 signature=600d0001 cycles=392 led_n=111010
+sim/soc_tb.v:38: $finish called at 3920000 (1ps)

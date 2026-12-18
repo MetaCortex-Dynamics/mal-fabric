@@ -1,0 +1,103 @@
+{
+  "rom_hex_sha256": "8df847d8f2e366d51c84a0d73a5c5a2a01ff8b67f027d60db8fc4fe88a197fb6",
+  "runs": {
+    "audit": {
+      "expected_mask": 2,
+      "fabric": "4447563f804d515445aeb8bd49b0dda390c0714ee7a3401b20d29cf762689bb3",
+      "one_step_sat": "PASS",
+      "rtl": "PASS mailbox readers=10 reachable control cases=16",
+      "rv32i": "PASS RV32I readers=10 signature=600d0002 cycles=396 led_n=110110",
+      "tang": {
+        "clocks": {
+          "soc.clk": {
+            "achieved": 143.36917114257812,
+            "constraint": 27
+          }
+        },
+        "packed_sha256": "88def190d9f49eac9d9c23e2f45643c0109dc888da4946542355771c7b6950cd",
+        "resources": {
+          "ALU": 276,
+          "BSRAM": 1,
+          "BUFG": 1,
+          "DFF": 550,
+          "GND": 1,
+          "GSR": 1,
+          "IOB": 7,
+          "LUT4": 1893,
+          "MUX2_LUT5": 303,
+          "MUX2_LUT6": 75,
+          "MUX2_LUT7": 31,
+          "MUX2_LUT8": 1,
+          "RAM16SDP4": 32,
+          "VCC": 1
+        }
+      }
+    },
+    "both": {
+      "expected_mask": 3,
+      "fabric": "dd2cbea49c53be26bb5a227e679a2a09a8470c989fbdcee0d61999202622fe33",
+      "negative": "bad00006",
+      "negative_sat": "counterexample",
+      "one_step_sat": "PASS",
+      "rtl": "PASS mailbox readers=11 reachable control cases=32",
+      "rv32i": "PASS RV32I readers=11 signature=600d0003 cycles=397 led_n=110010",
+      "tang": {
+        "clocks": {
+          "soc.clk": {
+            "achieved": 139.6453094482422,
+            "constraint": 27
+          }
+        },
+        "packed_sha256": "7c789ba79951db14e5d1085ca066cea81f1c97ebe8c68b442af15756b3069741",
+        "resources": {
+          "ALU": 258,
+          "BSRAM": 1,
+          "BUFG": 1,
+          "DFF": 550,
+          "GND": 1,
+          "GSR": 1,
+          "IOB": 7,
+          "LUT4": 1981,
+          "MUX2_LUT5": 386,
+          "MUX2_LUT6": 92,
+          "MUX2_LUT7": 38,
+          "MUX2_LUT8": 2,
+          "RAM16SDP4": 32,
+          "VCC": 1
+        }
+      }
+    },
+    "worker": {
+      "expected_mask": 1,
+      "fabric": "8d92e5b510022281affcca997a2a76f49270bc96f1d6c7a20d8486cf994cbb2c",
+      "one_step_sat": "PASS",
+      "rtl": "PASS mailbox readers=01 reachable control cases=16",
+      "rv32i": "PASS RV32I readers=01 signature=600d0001 cycles=392 led_n=111010",
+      "tang": {
+        "clocks": {
+          "soc.clk": {
+            "achieved": 148.76524353027344,
+            "constraint": 27
+          }
+        },
+        "packed_sha256": "37c73892e7f5a98e5a0914609663fefc4164d3aa67728a178dcbb2b476e46b2e",
+        "resources": {
+          "ALU": 276,
+          "BSRAM": 1,
+          "BUFG": 1,
+          "DFF": 550,
+          "GND": 1,
+          "GSR": 1,
+          "IOB": 7,
+          "LUT4": 1802,
+          "MUX2_LUT5": 271,
+          "MUX2_LUT6": 30,
+          "MUX2_LUT7": 9,
+          "MUX2_LUT8": 2,
+          "RAM16SDP4": 32,
+          "VCC": 1
+        }
+      }
+    }
+  }
+}

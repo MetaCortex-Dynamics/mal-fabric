@@ -1,0 +1,11 @@
+VCD info: dumpfile build/audit/trace.vcd opened for output.
+cycle=80 post=51a7c0de ready=1 pending=00
+cycle=113 post=deadbeef ready=0 pending=10
+cycle=146 take=01 pending_before=10
+cycle=175 take=01 pending_before=10
+cycle=232 take=10 pending_before=10
+cycle=296 post=51a7c0de ready=1 pending=00
+cycle=333 take=10 pending_before=10
+cycle=351 take=01 pending_before=00
+PASS RV32I readers=10 signature=600d0002 cycles=396 led_n=110110
+sim/soc_tb.v:38: $finish called at 3960000 (1ps)
