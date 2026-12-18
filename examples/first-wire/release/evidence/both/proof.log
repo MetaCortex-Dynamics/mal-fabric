@@ -1,0 +1,262 @@
+
+-- Running command `read_verilog -Ibuild/both rtl/mailbox.v sim/contract.v; chparam -set EXPECT 3 contract; prep -top contract -flatten; sat -seq 2 -prove-skip 1 -prove good 1 -verify' --
+
+1. Executing Verilog-2005 frontend: rtl/mailbox.v
+Parsing Verilog input from `rtl/mailbox.v' to AST representation.
+Generating RTLIL representation for module `\mailbox'.
+Successfully finished Verilog frontend.
+
+2. Executing Verilog-2005 frontend: sim/contract.v
+Parsing Verilog input from `sim/contract.v' to AST representation.
+Generating RTLIL representation for module `\contract'.
+Successfully finished Verilog frontend.
+Parameter \EXPECT = 3
+
+3. Executing AST frontend in derive mode using pre-parsed AST for module `\contract'.
+Parameter \EXPECT = 3
+Generating RTLIL representation for module `$paramod\contract\EXPECT=32'00000000000000000000000000000011'.
+
+4. Executing PREP pass.
+
+4.1. Executing HIERARCHY pass (managing design hierarchy).
+
+4.1.1. Analyzing design hierarchy..
+Top module:  \contract
+Used module:     \mailbox
+
+4.1.2. Analyzing design hierarchy..
+Top module:  \contract
+Used module:     \mailbox
+Removed 0 unused modules.
+Mapping positional arguments of cell contract.m (mailbox).
+
+4.2. Executing PROC pass (convert processes to netlists).
+
+4.2.1. Executing PROC_CLEAN pass (remove empty switches from decision trees).
+Cleaned up 0 empty switches.
+
+4.2.2. Executing PROC_RMDEAD pass (remove dead branches from decision trees).
+Marked 2 switch rules as full_case in process $proc$rtl/mailbox.v:12$2 in module mailbox.
+Removed a total of 0 dead cases.
+
+4.2.3. Executing PROC_PRUNE pass (remove redundant assignments in processes).
+Removed 1 redundant assignment.
+Promoted 3 assignments to connections.
+
+4.2.4. Executing PROC_INIT pass (extract init attributes).
+
+4.2.5. Executing PROC_ARST pass (detect async resets in processes).
+
+4.2.6. Executing PROC_ROM pass (convert switches to ROMs).
+Converted 0 switches.
+<suppressed ~3 debug messages>
+
+4.2.7. Executing PROC_MUX pass (convert decision trees to multiplexers).
+Creating decoders for process `\contract.$proc$sim/contract.v:15$36'.
+Creating decoders for process `\mailbox.$proc$rtl/mailbox.v:12$2'.
+     1/3: $0\pending[1:0]
+     2/3: $0\rejected[0:0]
+     3/3: $0\word_out[31:0]
+
+4.2.8. Executing PROC_DLATCH pass (convert process syncs to latches).
+
+4.2.9. Executing PROC_DFF pass (convert process syncs to FFs).
+Creating register for signal `\contract.\expected_word' using process `\contract.$proc$sim/contract.v:15$36'.
+  created $dff cell `$procdff$83' with positive edge clock.
+Creating register for signal `\contract.\expected_due' using process `\contract.$proc$sim/contract.v:15$36'.
+  created $dff cell `$procdff$84' with positive edge clock.
+Creating register for signal `\contract.\expected_refusal' using process `\contract.$proc$sim/contract.v:15$36'.
+  created $dff cell `$procdff$85' with positive edge clock.
+Creating register for signal `\mailbox.\pending' using process `\mailbox.$proc$rtl/mailbox.v:12$2'.
+  created $dff cell `$procdff$86' with positive edge clock.
+Creating register for signal `\mailbox.\word_out' using process `\mailbox.$proc$rtl/mailbox.v:12$2'.
+  created $dff cell `$procdff$87' with positive edge clock.
+Creating register for signal `\mailbox.\rejected' using process `\mailbox.$proc$rtl/mailbox.v:12$2'.
+  created $dff cell `$procdff$88' with positive edge clock.
+
+4.2.10. Executing PROC_MEMWR pass (convert process memory writes to cells).
+
+4.2.11. Executing PROC_CLEAN pass (remove empty switches from decision trees).
+Removing empty process `contract.$proc$sim/contract.v:15$36'.
+Found and cleaned up 3 empty switches in `\mailbox.$proc$rtl/mailbox.v:12$2'.
+Removing empty process `mailbox.$proc$rtl/mailbox.v:12$2'.
+Cleaned up 3 empty switches.
+
+4.2.12. Executing OPT_EXPR pass (perform const folding).
+Optimizing module contract.
+<suppressed ~3 debug messages>
+Optimizing module mailbox.
+<suppressed ~4 debug messages>
+
+4.3. Executing FLATTEN pass (flatten design).
+Deleting now unused module mailbox.
+<suppressed ~1 debug messages>
+
+4.4. Executing FUTURE pass.
+
+4.5. Executing OPT_EXPR pass (perform const folding).
+Optimizing module contract.
+<suppressed ~2 debug messages>
+
+4.6. Executing OPT_CLEAN pass (remove unused cells and wires).
+Finding unused cells or wires in module \contract..
+Removed 3 unused cells and 22 unused wires.
+<suppressed ~5 debug messages>
+
+4.7. Executing CHECK pass (checking for obvious problems).
+Checking module contract...
+Found and reported 0 problems.
+
+4.8. Executing OPT pass (performing simple optimizations).
+
+4.8.1. Executing OPT_EXPR pass (perform const folding).
+Optimizing module contract.
+
+4.8.2. Executing OPT_MERGE pass (detect identical cells).
+Finding identical cells in module `\contract'.
+<suppressed ~6 debug messages>
+Removed a total of 2 cells.
+
+4.8.3. Executing OPT_MUXTREE pass (detect dead branches in mux trees).
+Running muxtree optimizer on module \contract..
+  Creating internal representation of mux trees.
+  Evaluating internal representation of mux trees.
+  Analyzing evaluation results.
+Removed 0 multiplexer ports.
+<suppressed ~6 debug messages>
+
+4.8.4. Executing OPT_REDUCE pass (consolidate $*mux and $reduce_* inputs).
+  Optimizing cells in module \contract.
+Performed a total of 0 changes.
+
+4.8.5. Executing OPT_MERGE pass (detect identical cells).
+Finding identical cells in module `\contract'.
+Removed a total of 0 cells.
+
+4.8.6. Executing OPT_CLEAN pass (remove unused cells and wires).
+Finding unused cells or wires in module \contract..
+Removed 0 unused cells and 2 unused wires.
+<suppressed ~1 debug messages>
+
+4.8.7. Executing OPT_EXPR pass (perform const folding).
+Optimizing module contract.
+
+4.8.8. Rerunning OPT passes. (Maybe there is more to do..)
+
+4.8.9. Executing OPT_MUXTREE pass (detect dead branches in mux trees).
+Running muxtree optimizer on module \contract..
+  Creating internal representation of mux trees.
+  Evaluating internal representation of mux trees.
+  Analyzing evaluation results.
+Removed 0 multiplexer ports.
+<suppressed ~6 debug messages>
+
+4.8.10. Executing OPT_REDUCE pass (consolidate $*mux and $reduce_* inputs).
+  Optimizing cells in module \contract.
+Performed a total of 0 changes.
+
+4.8.11. Executing OPT_MERGE pass (detect identical cells).
+Finding identical cells in module `\contract'.
+Removed a total of 0 cells.
+
+4.8.12. Executing OPT_CLEAN pass (remove unused cells and wires).
+Finding unused cells or wires in module \contract..
+
+4.8.13. Executing OPT_EXPR pass (perform const folding).
+Optimizing module contract.
+
+4.8.14. Finished OPT passes. (There is nothing left to do.)
+
+4.9. Executing WREDUCE pass (reducing word size of cells).
+Removed top 30 bits (of 32) from port A of cell contract.$not$sim/contract.v:17$44 ($not).
+Removed top 30 bits (of 32) from mux cell contract.$ternary$sim/contract.v:17$47 ($mux).
+Removed top 30 bits (of 32) from mux cell contract.$ternary$sim/contract.v:17$49 ($mux).
+Removed top 30 bits (of 32) from mux cell contract.$ternary$sim/contract.v:17$48 ($mux).
+Removed top 30 bits (of 32) from port Y of cell contract.$and$sim/contract.v:17$45 ($and).
+Removed top 30 bits (of 32) from port B of cell contract.$and$sim/contract.v:17$45 ($and).
+Removed top 30 bits (of 32) from port Y of cell contract.$not$sim/contract.v:17$44 ($not).
+Removed top 30 bits (of 32) from wire contract.$and$sim/contract.v:17$45_Y.
+Removed top 30 bits (of 32) from wire contract.$not$sim/contract.v:17$44_Y.
+
+4.10. Executing OPT_CLEAN pass (remove unused cells and wires).
+Finding unused cells or wires in module \contract..
+Removed 0 unused cells and 3 unused wires.
+<suppressed ~1 debug messages>
+
+4.11. Executing MEMORY_COLLECT pass (generating $mem cells).
+
+4.12. Executing OPT pass (performing simple optimizations).
+
+4.12.1. Executing OPT_EXPR pass (perform const folding).
+Optimizing module contract.
+
+4.12.2. Executing OPT_MERGE pass (detect identical cells).
+Finding identical cells in module `\contract'.
+<suppressed ~6 debug messages>
+Removed a total of 2 cells.
+
+4.12.3. Executing OPT_CLEAN pass (remove unused cells and wires).
+Finding unused cells or wires in module \contract..
+Removed 0 unused cells and 2 unused wires.
+<suppressed ~1 debug messages>
+
+4.12.4. Finished fast OPT passes.
+
+4.13. Printing statistics.
+
+=== contract ===
+
+   Number of wires:                 50
+   Number of wire bits:            433
+   Number of public wires:          25
+   Number of public wire bits:     187
+   Number of ports:                  6
+   Number of port bits:             38
+   Number of memories:               0
+   Number of memory bits:            0
+   Number of processes:              0
+   Number of cells:                 35
+     $and                            1
+     $dff                            6
+     $eq                             4
+     $logic_and                      6
+     $logic_not                      2
+     $mux                           13
+     $not                            1
+     $reduce_or                      1
+     $scopeinfo                      1
+
+4.14. Executing CHECK pass (checking for obvious problems).
+Checking module contract...
+Found and reported 0 problems.
+
+5. Executing SAT pass (solving SAT problems in the circuit).
+
+Setting up time step 1:
+Final constraint equation: { } = { }
+Imported 35 cells to SAT database.
+No constraints for initial state found.
+
+
+Setting up time step 2:
+Final constraint equation: { } = { }
+Imported 35 cells to SAT database.
+Import proof-constraint: \good = 1'1
+Final proof equation: \good = 1'1
+
+Solving problem with 2636 variables and 6765 clauses..
+SAT proof finished - no model found: SUCCESS!
+
+                  /$$$$$$      /$$$$$$$$     /$$$$$$$    
+                 /$$__  $$    | $$_____/    | $$__  $$   
+                | $$  \ $$    | $$          | $$  \ $$   
+                | $$  | $$    | $$$$$       | $$  | $$   
+                | $$  | $$    | $$__/       | $$  | $$   
+                | $$/$$ $$    | $$          | $$  | $$   
+                |  $$$$$$/ /$$| $$$$$$$$ /$$| $$$$$$$//$$
+                 \____ $$$|__/|________/|__/|_______/|__/
+                       \__/                              
+
+End of script. Logfile hash: 8e977d5de6, CPU: user 0.03s system 0.00s, MEM: 15.38 MB peak
+Yosys 0.52 (git sha1 fee39a3284c90249e1d9684cf6944ffbbcbb8f90)
+Time spent: 37% 1x sat (0 sec), 17% 5x opt_clean (0 sec), ...

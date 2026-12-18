@@ -1,0 +1,6 @@
+cycle=80 post=51a7c0de ready=1 pending=00
+cycle=113 post=deadbeef ready=0 pending=11
+cycle=146 take=01 pending_before=11
+cycle=176 take=01 pending_before=00
+FATAL: sim/soc_tb.v:36: unexpected result=bad00006 led=110001
+       Time: 2390000  Scope: soc_tb

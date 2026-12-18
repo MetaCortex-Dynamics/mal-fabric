@@ -1,0 +1,25 @@
+Local replay on 17 December 2026 with Python 3.12.16, Icarus 12.0 and Yosys 0.52.
+The packaged routing excerpts are from the original build. This replay covers RTL and SAT.
+
+$ python3 run.py --prove
+PASS unsupported profiles refused (empty, reverse connection)
+ROM 8df847d8f2e366d51c84a0d73a5c5a2a01ff8b67f027d60db8fc4fe88a197fb6 reference match
+worker  CONNECT = WIRE = detour   FabricSpec 8d92e5b510022281   READERS 01
+PASS mailbox readers=01 reachable control cases=16
+PASS RV32I readers=01 signature=600d0001 cycles=392 led_n=111010
+PASS one-step SAT contract
+audit   CONNECT = WIRE = detour   FabricSpec 4447563f804d5154   READERS 10
+PASS mailbox readers=10 reachable control cases=16
+PASS RV32I readers=10 signature=600d0002 cycles=396 led_n=110110
+PASS one-step SAT contract
+both    CONNECT = WIRE = detour   FabricSpec dd2cbea49c53be26   READERS 11
+PASS mailbox readers=11 reachable control cases=32
+PASS RV32I readers=11 signature=600d0003 cycles=397 led_n=110010
+PASS one-step SAT contract
+PASS early release detected by firmware at check 6
+PASS negative control found by SAT
+
+$ python3 compare.py build
+worker 66 cycles busy
+both 153 cycles busy
+Additional waiting with audit reader: 87 cycles
