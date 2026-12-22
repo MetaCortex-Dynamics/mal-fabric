@@ -1,0 +1,53 @@
+'use strict'
+const {a,sdk,el,click,read,file,exportFile,sha}=require('./test-panel.cjs')
+const panel=require('./panel-regression.cjs')
+const joint={mode:'joint',value:'A'},first={mode:'first',value:'A'}
+const i={insert:'v'},u={use:'v'},t={take:'x'},s={take:'y'},x={return:'x'},y={return:'y'},v={return:'v'}
+const held=[i,t,u,s,x],xy=[...held,y],yx=[i,t,u,s,y,x],early=[i,t,x],later=[...early,u,s,y],direct=[u,v],race=[u,i,t,v]
+const run=(actions,p=joint)=>sdk.interposition(p,actions)
+async function test(){
+ const pending=await run(held),resolved=await run(xy),reverse=await run(yx),before=await run(early,first)
+ a.equal(pending.dependence,'MAYBE');a.deepEqual(pending.ready,['y'])
+ a.deepEqual((await sdk.interpositionResume(pending.checkpoint,[y])).checkpoint,resolved.checkpoint)
+ a.equal(resolved.successorEvent,12);a.deepEqual(resolved.events[11].parents,[0,9,10])
+ a.deepEqual(reverse.events[11].parents,[0,10,9]);a.deepEqual(reverse.root,resolved.root)
+ a.deepEqual(reverse.received,['y','x']);a.deepEqual(reverse.operands.map(o=>o.side),['x','y'])
+ a.deepEqual(before.successor,['next','A']);a.equal(before.atSuccessor.stage,'v')
+ const proof=await sdk.interpositionTrace(reverse.checkpoint,12)
+ a.equal((await sdk.interpositionVerify(reverse.checkpoint,proof)).verdict,'IF_THEN')
+ proof.witnesses.find(w=>w.WHAT===11).WHENCE.WHICH.ordered.reverse()
+ a.equal((await sdk.interpositionVerify(reverse.checkpoint,proof)).issue,'proof-mismatch')
+ const changed=structuredClone(reverse.checkpoint)
+ changed.events[11].parents[1]=9;delete changed.receipt;changed.receipt=sha(JSON.stringify(changed))
+ a.equal((await sdk.interpositionVerify(changed)).issue,'checkpoint-mismatch')
+ const ordinary=await run(direct),late=await run(later,first),won=await run(race),fromY=await run(yx,first)
+ a.deepEqual(ordinary.root,before.root);a.deepEqual(late.root,before.root);a.deepEqual(late.late,['y'])
+ a.deepEqual(late.atSuccessor,before.atSuccessor);a.deepEqual(fromY.late,['x'])
+ a.deepEqual(won.root,ordinary.root);a.equal(won.route,'direct')
+ const trace=await sdk.interpositionTrace(fromY.checkpoint,fromY.successorEvent)
+ a.deepEqual(trace.events.filter(e=>e.kind==='delivery').map(e=>e.detail.side),['y'])
+ a.equal(trace.events.filter(e=>e.kind==='supply').length,1)
+ const stalled=await run([i,u,y,t,{stale:u},x,x,v]);a.equal(stalled.stage,'v');a.deepEqual(stalled.received,['x'])
+ const restored=await sdk.interpositionResume(stalled.checkpoint,[u,s,y])
+ a.deepEqual(restored.root,resolved.root)
+ for(const action of [{insert:'u'},{take:'v'},{use:'x'},{return:'z'},{stale:{stale:x}}])a.equal((await run([action])).verdict,'NO')
+ for(const value of ['',4,'a'.repeat(33)])a.equal((await run([],{mode:'joint',value})).verdict,'NO')
+ const full=await run(Array(256).fill(x));a.equal((await sdk.interpositionResume(full.checkpoint,[i])).issue,'action-limit')
+ await panel('interposition','ip',joint,held,async()=>{
+  for(const [key,p,actions] of [['Direct',joint,direct],['Race',joint,race],['Offered',joint,[i]],['XY',joint,xy],['YX',joint,yx],['Early',first,early],['Later',first,later]]){
+   await click('ip'+key);a.deepEqual(await exportFile('ipSave'),(await run(actions,p)).checkpoint)
+  }
+  await file(pending.checkpoint,'ipFile');await click('ipRetY')
+  a.deepEqual(await exportFile('ipSave'),resolved.checkpoint)
+  await click('ipInspectNext');a.equal(el.ipEvent.value,'12');await click('ipVerify');a.match(read('status'),/IF_THEN/)
+  await click('ipInspectOffer');a.equal(el.ipEvent.value,'1')
+  await click('ipDirect');await click('ipPin');await click('ipEarly');a.match(read('ipComparison'),/Root views match/)
+  await click('ipDemo');el.ipMode.value='first';el.ipData.value='New';await click('ipReplay')
+  a.deepEqual(await exportFile('ipSave'),(await run(held,{mode:'first',value:'New'})).checkpoint)
+  el.ipMode.value='joint';el.ipData.value='A';await click('ipBegin')
+  for(const key of ['Insert','TakeX','Use','TakeY','RetY','RetX'])await click('ip'+key)
+  a.deepEqual(await exportFile('ipSave'),reverse.checkpoint)
+ })
+ console.log('IF_THEN · priority, both orders, early advance, projection, delayed and stale receipt, resealed parent and role controls')
+}
+test().catch(e=>{console.error(e);process.exitCode=1})

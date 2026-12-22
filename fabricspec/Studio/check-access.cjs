@@ -1,0 +1,61 @@
+'use strict'
+const {a,sdk,el,click,read,file,exportFile,sha}=require('./test-panel.cjs')
+const panel=require('./panel-regression.cjs')
+const ask={request:'left'},meet={meet:'left'},alias={alias:'left'},get={read:'left'},finish={finish:'source'}
+const askR={request:'right'},meetR={meet:'right'},getR={read:'right'},fwd={forward:['left','right']}
+const solo=[ask,meet,finish,get,getR],both=[ask,meet,fwd,finish,get,getR]
+const run=actions=>sdk.access({},actions)
+async function test(){
+ const plain=await run(solo),delegated=await run(both)
+ a.deepEqual(plain.source,delegated.source)
+ a.deepEqual(delegated.source,[{kind:'request',holder:'left'},{kind:'meet',holder:'left'},{kind:'finish'}])
+ a.deepEqual(delegated.access,['left','right']);a.deepEqual(delegated.heard,['left','right'])
+ a.equal(plain.witness,'IF_THEN');a.equal(delegated.witness,'NO')
+ const proof=await sdk.accessTrace(delegated.checkpoint,9)
+ a.deepEqual(proof.events.map(e=>e.id),[0,1,2,3,4,5,6,7,9])
+ a.deepEqual(delegated.events[9].parents,[5,7])
+ a.deepEqual(delegated.events[7].parents,[4,6])
+ a.deepEqual(delegated.events[4].parents,[3,0])
+ a.equal((await sdk.accessVerify(delegated.checkpoint,proof)).verdict,'IF_THEN')
+ proof.witnesses.find(w=>w.WHAT===4).WHENCE.WHICH.ordered.reverse()
+ a.equal((await sdk.accessVerify(delegated.checkpoint,proof)).issue,'proof-mismatch')
+ const changed=structuredClone(delegated.checkpoint)
+ changed.events[7].parents[0]=5;delete changed.receipt;changed.receipt=sha(JSON.stringify(changed))
+ a.equal((await sdk.accessVerify(changed)).issue,'checkpoint-mismatch')
+ const p=await run([ask]),bypass=await run([ask,alias])
+ a.deepEqual(p.source,bypass.source);a.deepEqual(p.pending,['left']);a.deepEqual(bypass.pending,[])
+ const proceed=async r=>sdk.accessResume(r.checkpoint,[meet,finish,get])
+ const active=await proceed(p),silent=await proceed(bypass)
+ a.notDeepEqual(active.source,silent.source);a.deepEqual(active.heard,silent.heard)
+ a.equal(active.witness,'IF_THEN');a.equal(silent.witness,'NO')
+ const late=await run([finish,ask,meet,get]);a.deepEqual(late.heard,['left'])
+ const early=await run([ask,meet,get,finish]);a.deepEqual(early.heard,[])
+ const repeated=await run([ask,ask,meet,meet,finish,finish,get,get])
+ a.deepEqual(repeated.source,plain.source);a.equal(repeated.reads.length,2)
+ const stale=await run([ask,{stale:meet},{stale:alias},{stale:fwd},{stale:finish},{stale:get}])
+ a.deepEqual(stale.source,p.source);a.deepEqual(stale.pending,p.pending);a.deepEqual(stale.reads,[])
+ for(const action of [{meet:'outside'},{finish:'left'},{read:'source'},{forward:['left','left']},{stale:{stale:alias}}])a.equal((await run([action])).verdict,'NO')
+ const full=await run(Array(256).fill(get))
+ a.equal((await sdk.accessResume(full.checkpoint,[ask])).issue,'action-limit')
+ await panel('access','ac',{},[ask],async()=>{
+  for(const [k,actions] of Object.entries({Begin:[],Solo:solo,Both:both,Joined:[ask,askR,meetR,meet,finish,get,getR],NoAlias:[finish,get],Silent:[alias,finish,get],Lost:[ask,alias,meet,finish,get],Stale:[ask,{stale:meet},finish,get]})){
+   await click('ac'+k);a.deepEqual(await exportFile('acSave'),(await run(actions)).checkpoint)
+  }
+  for(const [aKey,bKey] of [['Begin','Alias'],['Solo','Both'],['NoAlias','Silent']]){
+   await click('ac'+aKey);const view=read('acSource'),text=read('acSummary')
+   await click('acPin');await click('ac'+bKey)
+   a.equal(read('acSource'),view);a.notEqual(read('acSummary'),text)
+   a.match(read('acComparison'),/Source views match/)
+   await click('acJoined');a.match(read('acComparison'),/Source views differ/)
+   await click('acClear')
+  }
+  await file(p.checkpoint,'acFile')
+  await click('acMeet');await click('acForward');await click('acFinish');await click('acRead');await click('acReadR')
+  a.deepEqual(await exportFile('acSave'),delegated.checkpoint)
+  await click('acVerify');a.match(read('status'),/IF_THEN/)
+  await click('acBegin');el.acAction.value=JSON.stringify(alias);await click('acOutside')
+  a.match(read('acSummary'),/Acquisition witness · MAYBE/)
+ })
+ console.log('IF_THEN · paired source views, active distinction, late and early, stale, delegated service proof, 256 actions and controls')
+}
+test().catch(e=>{console.error(e);process.exitCode=1})
