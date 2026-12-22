@@ -1,0 +1,102 @@
+def grow_triangle(self, tool, a, b):
+    """
+    Try one local triangle extension using a NEW third joint.
+    Return True on a closed three-crossing trace, False on refusal.
+
+    The caller must hold an outer checkpoint if it wants to backtrack
+    after this method returns True.
+    """
+    class Reject(Exception):
+        pass
+
+    def require(result):
+        if result == "NO":
+            raise Reject()
+        return result
+
+    def require_fit(result):
+        if result != "IF_THEN":
+            raise Reject()
+
+    obs = tool.observe()
+    if not obs or obs["carried"] is not None or a == b:
+        return False
+    if a not in obs["ends"] or b not in obs["ends"]:
+        return False
+    if not obs["ends"][a].get("through") or not obs["ends"][b].get("through"):
+        return False
+
+    root = obs["THIS"]
+    token = tool.checkpoint()
+    committed = False
+
+    try:
+        require_fit(tool.fits_pair(a, b))
+        require(tool.pair(a, b))
+
+        # Reach the opposite endpoint of a.
+        obs = require(tool.follow(a))
+        if not isinstance(obs, dict) or obs["THIS"] == root:
+            raise Reject()
+        arrival_a = obs["arrival"]
+
+        # Create the third joint and seat one end here.
+        before = set(obs["ends"])
+        obs = require(tool.joint())
+        new_ends = set(obs["ends"]) - before
+        if len(new_ends) != 2:
+            raise Reject()
+        here, carried = tuple(new_ends)
+
+        slots = [s for s, end in obs["slots"].items() if end is None]
+        if not slots:
+            raise Reject()
+        require_fit(tool.fits(here, slots[0]))
+        require(tool.seat(here, slots[0]))
+        require_fit(tool.fits_pair(here, arrival_a))
+        require(tool.pair(here, arrival_a))
+
+        # Carry the other end back through a, then out through b.
+        require(tool.carry(carried))
+        obs = require(tool.follow(arrival_a))
+        if not isinstance(obs, dict) or obs["THIS"] != root:
+            raise Reject()
+        obs = require(tool.follow(b))
+        if not isinstance(obs, dict):
+            raise Reject()
+        arrival_b = obs["arrival"]
+
+        slots = [s for s, end in obs["slots"].items() if end is None]
+        if not slots:
+            raise Reject()
+        require_fit(tool.fits(carried, slots[0]))
+        require(tool.seat(carried, slots[0]))
+        require_fit(tool.fits_pair(arrival_b, carried))
+        require(tool.pair(arrival_b, carried))
+
+        # Return to the starting occurrence and test the triangle.
+        obs = require(tool.follow(arrival_b))
+        if not isinstance(obs, dict) or obs["THIS"] != root:
+            raise Reject()
+
+        test = tool.checkpoint()
+        try:
+            trace = tool.trace(b)
+            valid = (
+                isinstance(trace, dict)
+                and trace.get("verdict") == "IF_THEN"
+            )
+        finally:
+            tool.restore(test)
+        if not valid:
+            raise Reject()
+
+        require_fit(tool.discard(token))
+        committed = True
+        return True
+
+    except Reject:
+        return False
+    finally:
+        if not committed:
+            tool.restore(token)

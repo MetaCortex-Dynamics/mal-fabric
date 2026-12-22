@@ -1,0 +1,23 @@
+def outer2(start,nxt):
+    first=extend()
+    face(start,nxt,first)
+    follow(nxt)
+    previous=first
+    while here()!=start:
+        current=here()
+        a,b=boundary()
+        if a==previous:
+            nxt=b
+        else:
+            nxt=a
+        fresh=extend()
+        face(current,nxt,fresh)
+        face(current,previous,fresh)
+        seal()
+        follow(nxt)
+        previous=fresh
+    face(start,previous,first)
+    seal()
+    follow(first)
+    return previous
+last=outer2(x,y)

@@ -1,0 +1,61 @@
+[
+ {
+  "case": "open",
+  "outcome": "two new triangle cycles",
+  "restored": "IF_THEN",
+  "vacancies": [
+   2,
+   2,
+   3,
+   3
+  ],
+  "log": "f45e2571be828b21fb0ab07c6cabd84b6fb64d53f3254c5b99ea7c22054c2a51",
+  "after": [
+   3,
+   3,
+   2,
+   2
+  ],
+  "priorTraces": 6,
+  "afterTraces": 6
+ },
+ {
+  "case": "duplicate",
+  "outcome": "duplicate refused",
+  "restored": "IF_THEN",
+  "vacancies": [
+   2,
+   2,
+   2,
+   2
+  ],
+  "log": "edd3dd9e695c3f73d4c0fc64c70453f8ea2fcbca913bda19e5d3081d13bb76a5"
+ },
+ {
+  "case": "full",
+  "outcome": "no free slot",
+  "restored": "IF_THEN",
+  "vacancies": [
+   2,
+   2,
+   0,
+   3,
+   4,
+   4,
+   4
+  ],
+  "log": "6f83d96aca86b82cd7331f5978913c20fedc5149ccd3b958a69d47db6bfc1136"
+ },
+ {
+  "case": "founder",
+  "outcome": "founding joint refused",
+  "restored": "IF_THEN",
+  "vacancies": [
+   2,
+   2,
+   3,
+   3
+  ],
+  "log": "454cba3f7eb3032faaf60e498d20614008b52e110be23afd777cbf79dd292e07"
+ }
+]

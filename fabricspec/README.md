@@ -22,6 +22,13 @@ a single operation takes all three together. The caller chooses the
 recipient. This bounded example assumes exclusive operations and provides
 no automatic scheduling, fairness guarantee or distributed locking.
 
+## Explore the agent walk
+
+Run `node ../examples/agent-walk/demo.cjs` from this folder to inspect two
+Canvas exports, a reversible edit, a local cycle and a guided reconstruction.
+The [agent examples](../examples/agent-walk/README.md) also use the SDK to
+trace what remains pending when one triangular face is missing.
+
 ## Use the SDK
 
 Run with Node.js 22 or later from this folder.

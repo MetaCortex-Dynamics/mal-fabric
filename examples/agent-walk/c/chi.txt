@@ -1,0 +1,27 @@
+def χ(a,x,v,b):
+    follow(v)
+    follow(b)
+    if vacancy()>0:
+        returning=False
+        u=extend()
+    else:
+        returning=True
+        p,q=boundary()
+        if p==v:
+            u=q
+        else:
+            u=p
+    face(b,v,u)
+    seal_ready()
+    follow(v)
+    face(v,x,u)
+    seal_ready()
+    follow(x)
+    witness=open_side(u)
+    seal_ready()
+    follow(a)
+    seal_ready()
+    follow(x)
+    follow(u)
+    seal_ready()
+    return b,u,x,a,returning,witness
