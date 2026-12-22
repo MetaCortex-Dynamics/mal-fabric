@@ -5,7 +5,14 @@ These examples follow a complete wiring job, a reversible edit, an unfinished
 local construction and a guided reconstruction. Each has a different witness
 for what the builder achieved.
 
-From the repository root, with Node.js 22 or later, run
+Open [Agent walk in Studio](../../fabricspec/Studio/index.html#agent-walk)
+locally to play the examples, rotate the geometry and inspect the recorded
+steps. In **Build the shell**, select **χ 2** and then **Compare with Ψ 1**
+to see the same four new faces grouped differently. The player preserves
+the view angle and maps the receiver labels using the recorded comparison.
+
+For the command-line demonstration, run from the repository root with
+Node.js 22 or later.
 
 ```sh
 node examples/agent-walk/demo.cjs
