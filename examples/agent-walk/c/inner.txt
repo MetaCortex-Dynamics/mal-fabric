@@ -1,0 +1,26 @@
+def inner2(last):
+    start=here()
+    a,b=boundary()
+    if a==last:
+        nxt=b
+    else:
+        nxt=a
+    apex=extend()
+    face(start,nxt,apex)
+    follow(nxt)
+    while here()!=start:
+        current=here()
+        a,b=boundary()
+        if a==apex:
+            nxt=b
+        else:
+            nxt=a
+        face(current,nxt,apex)
+        seal()
+        follow(nxt)
+    seal()
+    follow(apex)
+    seal()
+    close()
+    return None
+inner2(last)

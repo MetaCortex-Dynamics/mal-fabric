@@ -1,0 +1,32 @@
+from fabric import Canvas
+
+connections = [
+ ('pin_clk', 'boot_master'),
+ ('pin_miso', 'boot_miso'),
+ ('boot_ck', 'pin_ck'),
+ ('boot_cs', 'pin_cs'),
+ ('boot_mosi', 'pin_mosi'),
+ ('core_leds', 'pin_leds'),
+ ('boot_boundary', 'basis_boundary'),
+ ('boot_carried', 'basis_carried'),
+ ('boot_complete', 'basis_complete_read'),
+ ('boot_completed', 'basis_completed'),
+ ('boot_completion_boundary', 'basis_completion_boundary'),
+ ('boot_flag', 'basis_flag'),
+ ('boot_prior_flag', 'basis_prior_flag'),
+ ('boot_provenance', 'basis_provenance'),
+ ('pin_clk', 'core_clk'),
+ ('pin_osc', 'core_internal_clk'),
+ ('basis_crossed', 'core_crossed'),
+ ('basis_restored_return', 'core_restored'),
+]
+expected_targets = set('pin_ck pin_cs pin_leds pin_mosi boot_master boot_miso basis_boundary basis_carried basis_complete_read basis_completed basis_completion_boundary basis_flag basis_prior_flag basis_provenance core_clk core_crossed core_internal_clk core_restored'.split())
+expected_sources = set('pin_clk pin_miso pin_osc boot_boundary boot_carried boot_ck boot_complete boot_completed boot_completion_boundary boot_cs boot_flag boot_mosi boot_prior_flag boot_provenance basis_crossed basis_restored_return core_leds'.split())
+assert len(connections) == len(expected_targets)
+assert {target for _, target in connections} == expected_targets
+assert {source for source, _ in connections} == expected_sources
+c = Canvas()
+for source, target in connections:
+ c.add(source, target)
+assert len(c.observe()['targets']) == len(expected_targets)
+print(c.export('system.json'))

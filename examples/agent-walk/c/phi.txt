@@ -1,0 +1,5 @@
+def Φ():
+    while vacancy() > 0:
+        grow()
+    cap()
+    return None

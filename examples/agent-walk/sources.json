@@ -1,0 +1,167 @@
+[
+  {
+    "file": "canvas/program.json",
+    "sha256": "882dd6cb9051c5653538f802fc2c18f1077cf309b7924f202d6e1b2b23c5f3c0",
+    "from": [
+      {
+        "source": "04_Evidence/17B-TERRA-COMPLETED-CHECK-01/terra/desk/program.json",
+        "sha256": "882dd6cb9051c5653538f802fc2c18f1077cf309b7924f202d6e1b2b23c5f3c0",
+        "selection": "Whole file"
+      }
+    ]
+  },
+  {
+    "file": "canvas/system.json",
+    "sha256": "e77e9ea768da9505342b6a0739a60ae0d8dfb83c99870b903a1522ff3f6e059b",
+    "from": [
+      {
+        "source": "04_Evidence/17B-TERRA-COMPLETED-CHECK-01/terra/desk/system.json",
+        "sha256": "e77e9ea768da9505342b6a0739a60ae0d8dfb83c99870b903a1522ff3f6e059b",
+        "selection": "Whole file"
+      }
+    ]
+  },
+  {
+    "file": "canvas/build.txt",
+    "sha256": "e8aac7b05ad5d3d4a1e4c004990faf94225e089f9385aa177be454919fbe81c1",
+    "from": [
+      {
+        "source": "04_Evidence/17B-TERRA-COMPLETED-CHECK-01/terra/desk/build.py",
+        "sha256": "e8aac7b05ad5d3d4a1e4c004990faf94225e089f9385aa177be454919fbe81c1",
+        "selection": "Whole file"
+      }
+    ]
+  },
+  {
+    "file": "canvas/build_system.txt",
+    "sha256": "197ce217401480dc2e7aaac8e7387d47dd5844c374a2f188d4af4b34d761c248",
+    "from": [
+      {
+        "source": "04_Evidence/17B-TERRA-COMPLETED-CHECK-01/terra/desk/build_system.py",
+        "sha256": "197ce217401480dc2e7aaac8e7387d47dd5844c374a2f188d4af4b34d761c248",
+        "selection": "Whole file"
+      }
+    ]
+  },
+  {
+    "file": "a/grow_triangle.txt",
+    "sha256": "8928551d217b65b857d9869dfa9a1bfc20bf393aeee682de0c50ba365c5b9896",
+    "from": [
+      {
+        "source": "02_Examiner/Refine-Once-01/A/Geometry/Live/Turn-2038/message-001.txt",
+        "sha256": "30843f2c859cd6ce8f45b81d81d1175d580522d00b8d425f8ba8a4509e45b8bb",
+        "selection": "First fenced procedure, delimiters excluded"
+      }
+    ]
+  },
+  {
+    "file": "a/diamond.json",
+    "sha256": "7e1104ddebc60078620f2547866447b80489e569c54bb4bb4540c0f405cce0d4",
+    "from": [
+      {
+        "source": "02_Examiner/Refine-Once-01/A/Independent/Local-check/diamond.json",
+        "sha256": "7e1104ddebc60078620f2547866447b80489e569c54bb4bb4540c0f405cce0d4",
+        "selection": "Whole examiner fixture report"
+      }
+    ]
+  },
+  {
+    "file": "b/pairings.json",
+    "sha256": "b86355137a3a8660e3d4bd9912e8f80fe820a1bc562d72f9da7ef9c2e1e43ffa",
+    "from": [
+      {
+        "source": "04_Evidence/Trial-17-Founding-01/Blank-01/Construction/history.jsonl",
+        "sha256": "2eb32084dad4eb1cf055897ef3a44e05675f155d346f94ca7c023bc070fd1b77",
+        "selection": "Local ends and pairings at 276, pair checks and edits at 277-280, occupancy at 286 and refused fit at 287. End and slot names replaced by local indices."
+      }
+    ]
+  },
+  {
+    "file": "c/phi.txt",
+    "sha256": "bbd12f715aa923fc53ab385b5c42a0e7957cc3ce624c8e725a504f3cd09ca147",
+    "from": [
+      {
+        "source": "04_Evidence/Branch-C-Guided-02-Corrective-18-01/Revision3/requests/0014.input",
+        "sha256": "a03ecb0da6b02d99136848d7f14792c83e85aa0b10ced4890bb00d6eb09e646c",
+        "selection": "Decoded arguments.code field"
+      }
+    ]
+  },
+  {
+    "file": "c/policy.txt",
+    "sha256": "810a201b9791ec0b275c7f043399d395b4713eb852bc11e4cf9973e1832f07db",
+    "from": [
+      {
+        "source": "04_Evidence/Branch-C-Guided-02-Corrective-18-01/Revision3/requests/0021.input",
+        "sha256": "52d82aef3d401ae901bb9c8ed2be0035e748cd50997c31c0973627f61a814d6c",
+        "selection": "Decoded arguments.code field"
+      }
+    ]
+  },
+  {
+    "file": "c/outer.txt",
+    "sha256": "20b9bd57f6bf0722b4816e606961b037cd3902eb6c6a83b895f537ac8dc62493",
+    "from": [
+      {
+        "source": "04_Evidence/Branch-C-Guided-02-Corrective-18-01/Revision3/requests/0052.input",
+        "sha256": "02ff283a4af682b5d98208e40c47c321956aacc25926fe6f4f9eb5a30e14f180",
+        "selection": "Decoded arguments.code field"
+      }
+    ]
+  },
+  {
+    "file": "c/inner.txt",
+    "sha256": "b9499b59a8a870275cbe4310ae3aaec84c98cde12379271459dedc7198d03382",
+    "from": [
+      {
+        "source": "04_Evidence/Branch-C-Guided-02-Corrective-18-01/Revision3/requests/0053.input",
+        "sha256": "a77766b5859549c5757df438853d5a82172009f0688b6914b0fbf7aa483ee151",
+        "selection": "Decoded arguments.code field"
+      }
+    ]
+  },
+  {
+    "file": "c/psi.txt",
+    "sha256": "bff99bd9e00bd7181cc642e88feeb6898c897d32aae0735cfecc0361b1b65aeb",
+    "from": [
+      {
+        "source": "04_Evidence/Branch-C-Guided-02-Corrective-18-01/Revision3/requests/0074.input",
+        "sha256": "d2573ec2967129f6b0983c6375c00c2f825a4ab9cf5c5fe2368e3bdec5000227",
+        "selection": "Decoded arguments.code field"
+      }
+    ]
+  },
+  {
+    "file": "c/chi.txt",
+    "sha256": "acfdf3f11b43552395272c096220df36a2f5d417c20a015b513e6e45681f3a25",
+    "from": [
+      {
+        "source": "04_Evidence/Branch-C-Guided-02-Corrective-18-01/Revision3/requests/0087.input",
+        "sha256": "e5d42accd0a37f50fb77ca19a0a7a5e7f50d5931027f56d1c34b6d73a9447ced",
+        "selection": "Decoded arguments.code field"
+      }
+    ]
+  },
+  {
+    "file": "c/construction.json",
+    "sha256": "63772f44c33c0a4d4faefb28108dd91253559513da8448e3fab0bf8de6b771de",
+    "from": [
+      {
+        "source": "04_Evidence/Branch-C-Guided-02-Corrective-18-01/Revision3/0098/receipt.json",
+        "sha256": "ee76680258064254caa099c0c7f3a63ac688b81570ad3182a1f95257d0e50789",
+        "selection": "draft.actions and draft.board in recorded order"
+      }
+    ]
+  },
+  {
+    "file": "c/comparison.json",
+    "sha256": "81607ec775838018b0f359087a467dd7a023f8b7af61988106642cc826e761aa",
+    "from": [
+      {
+        "source": "04_Evidence/Branch-C-Guided-02-Corrective-18-01/Through24/operational-check.json",
+        "sha256": "ddc6215e4d3fed97b0f690f661f12154b1a3cca151a9995279cc45084d632864",
+        "selection": "Examiner comparison fields guard, psi, chi, increments, common and each_chi"
+      }
+    ]
+  }
+]

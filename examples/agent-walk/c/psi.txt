@@ -1,0 +1,17 @@
+def Ψ(a,x,v,b,y,u):
+    follow(a)
+    face(a,x,y)
+    follow(x)
+    follow(v)
+    follow(b)
+    face(b,v,u)
+    follow(v)
+    face(v,x,u)
+    follow(x)
+    face(x,y,u)
+    seal_ready()
+    follow(v)
+    seal_ready()
+    follow(x)
+    follow(y)
+    return a,y,u,b
