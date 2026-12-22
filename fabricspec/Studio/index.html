@@ -6948,11 +6948,10 @@ function createWalk(data) {
     return [280 + 148*(x*Math.cos(yaw)-z*Math.sin(yaw)),
       180 - 148*(y*Math.cos(pitch)-d*Math.sin(pitch)), d*Math.cos(pitch)+y*Math.sin(pitch)]
   }
-  function shape({vertices, edges, faces, fresh, focus, highlight=[]}) {
+  function shape({vertices, edges, faces, fresh, focus, highlight=[], mesh = key === 'C' ? joints : carrier}) {
     const pts = positions().map(project)
     const at = i => pts[i]
     const depth = ids => ids.reduce((s,i) => s + at(i)[2], 0) / ids.length
-    const mesh = key === 'C' ? joints : carrier
     let svg = mesh.map(([a,b]) => line(at(a),at(b),faint,1,'stroke-dasharray="3 6" opacity=".48"')).join('')
     const layers = []
     faces.forEach((f,i) => {
@@ -7032,10 +7031,11 @@ function createWalk(data) {
     const rename = face => face.map(id => comparison.common[id])
     const fresh = step ? 4 : 0
     const vertices = new Set(faces.flat()).size
-    const edges = joints.map(rename).filter(([a,b]) => faces.some(f => f.includes(a) && f.includes(b)))
+    const mesh = joints.map(rename)
+    const edges = mesh.filter(([a,b]) => faces.some(f => f.includes(a) && f.includes(b)))
     const newest = faces.slice(-4)
     return {
-      vertices, edges, faces, fresh, focus:[...new Set(newest.flat())], highlight:newest,
+      vertices, mesh, edges, faces, fresh, focus:[...new Set(newest.flat())], highlight:newest,
       title: step ? 'Four faces in one increment' : 'The first guard stopped',
       why: step ? (step === 1 ? 'C placed the first increment by hand.' : 'C used the revised Ψ procedure.') +
         ' With the recorded renaming, these faces match χ steps ' + (2*step-1) + ' and ' + 2*step +

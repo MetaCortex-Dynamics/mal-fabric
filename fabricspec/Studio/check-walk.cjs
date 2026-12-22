@@ -7,6 +7,7 @@ const metrics = () => el.walkMetrics.innerHTML.match(/\d+/g).map(Number)
 const seek = value => el.walkSeek.oninput({target:{value}})
 const mode = value => el.walkMode.onchange({target:{value}})
 const art = () => el.walkArt.innerHTML
+const guides = () => art().match(/<line [^>]*stroke-dasharray="3 6"[^>]*>/g)
 const focus = value => el.walkReceiver.onchange({target:{value}})
 
 async function test() {
@@ -63,7 +64,10 @@ async function test() {
     const shape = metrics()
     focus(6)
     const shot = art()
+    const mesh = guides()
+    a.equal(mesh.length, 30)
     await click('walkCompare')
+    a.deepEqual(guides(), mesh, 'Changing receiver labels must preserve the projected guide edges')
     a.equal(el.walkReceiver.value, '7')
     a.equal(el.walkSeek.value, (i+1)/2)
     a.deepEqual(metrics(), shape)
