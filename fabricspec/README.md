@@ -24,10 +24,29 @@ no automatic scheduling, fairness guarantee or distributed locking.
 
 ## Explore the agent walk
 
-Run `node ../examples/agent-walk/demo.cjs` from this folder to inspect two
-Canvas exports, a reversible edit, a local cycle and a guided reconstruction.
-The [agent examples](../examples/agent-walk/README.md) also use the SDK to
-trace what remains pending when one triangular face is missing.
+Open [Agent walk](Studio/index.html#agent-walk) locally or choose **Agent walk**
+at the top of Studio. The four examples play offline. Choose **Back to Studio**
+to return to your existing workspace and draft.
+
+1. **Wire the carrier** follows the builder's two Canvas exports. Switch from
+   stages to individual wires to see the source and target of each connection.
+2. **Cut a diamond** shows the examiner's test of A's proposed edit.
+   Compare the open case with three refusals and restore the starting state.
+3. **Close a cycle** follows B's local pairings. A dashed arrow previews
+   the next pairing. Step past closure to see why the loose end stayed loose.
+4. **Build the shell** starts at C's four-face seed. Choose **Restart** to
+   see the founding joint. Play or scrub forward to 20 faces. At every
+   second χ step, compare the matching Ψ increment in the same view.
+   Switch to **Inspect all 464 actions** for the recorded construction order.
+
+Drag the shell to rotate it. Select a receiver in the diagram or the inspector
+to follow its neighbors and triangles through later steps. **Focus** brings
+the selection forward. The guide lines and spatial layout illustrate the
+recorded connections. The controls only change the view. **Inspect the
+recorded material** opens the source listings and saved data as text.
+
+Run `node ../examples/agent-walk/demo.cjs` from this folder for the separate
+SDK example that traces what remains pending when one triangular face is missing.
 
 ## Use the SDK
 
@@ -71,6 +90,11 @@ node Studio/build.cjs --check
 node test.cjs
 ~~~
 
-The build generates the standalone HTML from the included modules, template and five examples. The tests cover the SDK, command line and Studio with a simulated document. Keep source files in UTF-8 with LF endings for reproducible builds.
+The build generates the standalone HTML from the modules, templates, five
+editor examples and [agent walk records](../examples/agent-walk/README.md).
+Keep that examples directory beside the SDK in the repository when rebuilding.
+The build checks the recorded file hashes before embedding them. The tests
+cover the SDK, command line and Studio with a simulated document. Keep source
+files in UTF-8 with LF endings for reproducible builds.
 
 **Compatibility** · Individuation uses `profile` for the profile event location. An earlier checkpoint or trace using another location label must be replayed from its original program and actions to generate a matching checkpoint and proof.
