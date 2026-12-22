@@ -259,6 +259,14 @@ async function extensionChecks(){
  await click('editTab');await click('withdrawInput')
  a.match(el.impact.textContent,/lineage/)
  a.equal(env.test.get().key,first.key)
+ for (const [directory,op] of [['interrupted-receiving','job'],['receiving-chain','chain']]) {
+  for (const args of Object.values(require('./'+directory+'/probe.cjs'))) {
+   const result=await both(q(op,args))
+   a.equal(result.verdict,'IF_THEN')
+   a.equal((await both(q('verify',{checkpoint:result.checkpoint}))).verdict,'IF_THEN')
+  }
+ }
+ console.log('Receiving presets and checkpoint replay agree in the combined Studio and SDK')
  console.log('Shared uses, duplicate withdrawal, delayed replacement, ordered trace replay, file loading, console and controls checked')
 }
 check().catch(e=>{console.error(e);process.exitCode=1})

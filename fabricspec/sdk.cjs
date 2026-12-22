@@ -5,6 +5,11 @@ const dispatch=require('./Studio/agent.cjs')
 const send=(op,args)=>dispatch({v:2,op,...args})
 module.exports=Object.freeze({
  dispatch,
+ interruptedReceiving:(options={})=>send('job',options),
+ receivingChain:(options={})=>send('chain',options),
+ receivingAct:(checkpoint,action)=>send('act',{checkpoint,action}),
+ receivingVerify:checkpoint=>send('verify',{checkpoint}),
+ receivingTrace:(checkpoint,id)=>send('trace',{checkpoint,id}),
  allocation:(program,actions=[])=>send('allocation',{program,actions}),
  allocationResume:(checkpoint,actions=[])=>send('allocationResume',{checkpoint,actions}),
  allocationTrace:(checkpoint,id)=>send('allocationTrace',{checkpoint,id}),

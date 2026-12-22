@@ -48,6 +48,39 @@ recorded material** opens the source listings and saved data as text.
 Run `node ../examples/agent-walk/demo.cjs` from this folder for the separate
 SDK example that traces what remains pending when one triangular face is missing.
 
+
+## Interrupted receiving and receiving chains
+
+Open [Interrupted receiving](Studio/interrupted-receiving/index.html) to pause an encounter, resume it out of order and inspect which claim actually participated. Open [Receiving chain](Studio/receiving-chain/index.html) to compare delivery order, withdrawals, repeated delivery and reentrant posting. Both examples are available from Studio. They can also run offline individually.
+
+```js
+const sdk = require('./sdk.cjs')
+
+async function example() {
+  const cut = await sdk.receivingChain({ actions: ['left', 'left', 'right', 'right'] })
+  const first = await sdk.receivingAct(cut.checkpoint, 'take:2')
+  const result = await sdk.receivingAct(first.checkpoint, 'drain')
+  console.log(result.checkpoint.result.readers)
+}
+example()
+```
+
+The SDK accepts `job` and `chain` requests through dispatch. The helper methods `interruptedReceiving`, `receivingChain`, `receivingAct`, `receivingVerify` and `receivingTrace` are also available. The existing checkpoint formats and CLI remain supported. Checkpoint replay routes by the recorded format.
+
+See [interrupted receiving usage](Studio/interrupted-receiving/README.md) and [chain usage](Studio/receiving-chain/README.md) for the operations and controls.
+
+These developer previews require private openings, uninterrupted primitive updates, supplied execution schedules, and one-use continuations for complete delivery. The chain orientation and publication order are supplied. A first-only reader can distinguish two schedules with identical membership, and the live-scan control can duplicate delivery. Unrestricted concurrency, autonomous wakeup and physical reclamation remain MAYBE.
+
+### Reproduce
+
+With Node.js 22.20.0, run from this directory.
+
+    node Studio/build-receiving.cjs
+    node Studio/build.cjs
+    node test.cjs
+
+The test suite replays nine presets per receiving example, checks receipts and ordered parent identity, refuses altered checkpoints and checks parity between the combined browser script and the SDK. The original standalone studies qualified 2,520 interruption orders, 20,160 withdrawals, and both chain orientations across 256 nested cases each. Those results describe the bounded models. The public tests reproduce representative controls and exercise the integrated entry points.
+
 ## Use the SDK
 
 Run with Node.js 22 or later from this folder.

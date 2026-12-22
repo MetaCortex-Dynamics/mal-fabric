@@ -29,7 +29,8 @@ const beforeDependence=require('./journal.cjs')(beforeResolution,'resolution',re
 const beforeInterposition=require('./journal.cjs')(beforeDependence,'dependence',require('./dependence.cjs'),{events:4200,actions:256})
 const beforeProvision=require('./journal.cjs')(beforeInterposition,'interposition',require('./interposition.cjs'),{events:4200,actions:256})
 const beforeAllocation=require('./journal.cjs')(beforeProvision,'provision',require('./provision.cjs'),{events:4200,actions:256})
-const dispatch=require('./journal.cjs')(beforeAllocation,'allocation',require('./allocation.cjs'),{events:4200,actions:256})
+const allocationDispatch=require('./journal.cjs')(beforeAllocation,'allocation',require('./allocation.cjs'),{events:4200,actions:256})
+const dispatch=require('./receiving-dispatch.cjs')(allocationDispatch, q=>require('./interrupted-receiving/agent.cjs').dispatch(q), q=>require('./receiving-chain/agent.cjs').dispatch(q))
 module.exports=dispatch
 if(require.main===module){
  const out=x=>process.stdout.write(JSON.stringify(x)+'\n')

@@ -1,0 +1,492 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'sha256-anRfaBEjtJ+WoLhrB5sAgELJAXDDdCeApZxIh43K4Ls='; base-uri 'none'; form-action 'none'">
+<title>FabricSpec · Crossing turns</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f4f3ee;color:#132f32;font:16px/1.5 system-ui}main{max-width:1080px;margin:auto;padding:clamp(14px,3vw,36px)}
+header,section,details{margin-bottom:18px}header{border-top:4px solid #126456;padding-top:15px}
+h1,h2,p{margin:0 0 9px}h1{font-size:clamp(30px,4vw,44px);line-height:1.15;letter-spacing:-.04em}h2{font-size:19px}small,.tag{font-size:13px;color:#436361}.tag{letter-spacing:.10em;text-transform:uppercase;font-weight:700}
+section,details{background:#fff;border:1px solid #c5d4cd;border-radius:14px;padding:clamp(12px,2vw,22px);min-width:0}button,input,select,textarea{font:inherit;border-radius:6px;border:1px solid #91aaa3;color:inherit;background:white;max-width:100%;padding:8px 11px}
+button,summary{cursor:pointer;font-weight:600}button{font-size:14px;min-height:41px}button:hover{background:#ecf6ed}button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid #c58532}
+.go{background:#126456;color:#fff;border-color:#126456}.go:hover{background:#0b4f4a}.row,.fields{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 12px}.fields label{flex:auto;font-size:14px;font-weight:600}.fields select,.fields input{display:block;width:100%;margin-top:4px;font-weight:400}input[type=number]{max-width:110px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:12px 0}.use{padding:16px;background:#e8f5f1;border-radius:9px;min-width:0}.use:nth-child(2){background:#edf1f9}
+strong{font-size:20px;display:block}#notice{border-left:4px solid #b47527;padding:4px 12px;min-height:32px}#status{font-weight:600;color:#17534c}.mono,pre,textarea,code{font:14px/1.55 ui-monospace,Consolas,monospace;overflow-wrap:anywhere;white-space:pre-wrap}pre{max-height:360px;overflow:auto;margin:7px 0}#proof{background:#123436;color:#f3fcfe;padding:16px;border-radius:8px;min-height:80px}textarea{width:100%;min-height:150px}#pin{display:block;color:#4a6767;font-size:12px}#returns{padding:10px;background:#f4f6f5}
+@media(max-width:620px){.grid{grid-template-columns:1fr}.fields label{flex-basis:45%}button{flex-grow:1}.fields input[type=number]{max-width:100%}h2{font-size:18px}}
+</style>
+<main><header><p class="tag">FabricSpec / Contact 13 · Developer preview · PROPOSE</p>
+<h1>Which claim resumes?</h1>
+<p>Two equal claims meet two answers. Start all four turns, then finish them in order 1, 3, 2, 4. Compare which claim each answer actually used.</p><p><a href="../index.html">Back to Studio</a></p></header>
+<section><h2>1 · Choose a comparison</h2>
+<div class="row"><button class="go" id="demo">Keep opening</button><button id="top">Read current top</button><button id="parent">Pause at parent</button><button id="pause">Pause all four</button><button id="cut">Withdraw first</button><button id="repeat">Repeat result</button><button id="foreign">Forward borrowed visit</button><button id="extra">Fixed extent</button><button id="liveCase">Live enumeration</button></div>
+<div class="fields">
+<label>Destination<select id="mode"><option value="retained">Retain opening</option><option value="top">Look up at resume</option></select></label>
+<label>Split visit at<select id="stage"><option value="job">Job opening</option><option value="parent">Parent opening</option></select></label>
+<label>Visit enumeration<select id="extent"><option value="fixed">Fix prior extent</option><option value="live">Follow append</option></select></label>
+<label>Presented binding<select id="change"><option value="borrow">Borrow live visit</option><option value="own">Original</option><option value="unused">Unused visit</option><option value="rebuild">Rebuilt</option></select></label>
+<label>Routing<select id="route"><option value="forward">Forward binding</option><option value="preserve">Keep opening</option><option value="all">Forward all</option><option value="separate">Separate</option></select></label>
+<label>Width<select id="width"><option>3</option><option>27</option></select></label><label>Depth<input id="depth" type="number" min="1" max="27" value="2"></label></div>
+<label>Schedule · up to 64 actions including at most 20 deliveries<textarea id="actions" style="min-height:80px" rows="3"></textarea></label>
+<div class="row"><button class="go" id="run">Run draft</button><button id="empty">Start empty</button><button id="undo">Undo</button></div>
+<details><summary>Append a delivery</summary><div class="row">
+<button id="oldVisitPlus">Visit + supply on first meeting</button><button id="oldVisit">Old visit</button><button id="oldResult">Old result</button><button id="oldRole">Old role</button><button id="oldSupply">Presented supply</button><button id="ownSupply">Original supply</button></div>
+<div class="row"><button id="freshVisit">Fresh visit</button><button id="freshResult">Fresh result</button><button id="freshRole">Fresh role</button><button id="freshSupply">Fresh supply</button></div></details>
+<small>Each preset starts a new comparison. Withdraw discards one queued or posted visit turn. Both jobs are already waiting at the empty cut.</small>
+<p id="status" role="status"></p></section>
+<div id="live" hidden><section><h2>2 · Compare actual uses</h2>
+<div class="grid"><div class="use"><div class="tag">Original job</div><strong id="oldState"></strong><span id="oldDetail"></span></div><div class="use"><div class="tag">Fresh job</div><strong id="newState"></strong><span id="newDetail"></span></div></div>
+<p id="notice"></p><p class="tag">Visit turns · claim + answer</p>
+<div class="row"><label>Turn <input type="number" id="turn" min="1" value="1"></label><button id="start">Start</button><button class="go" id="resume">Resume</button><button id="withdraw">Withdraw</button><span id="pending"></span></div>
+<pre id="turns"></pre><small>Pairing compares what each turn used with its own intended pair. Enumeration flags duplicate meetings of the very same claim and answer. Withdrawing a turn does not recall other work.</small><pre id="returns"></pre><p class="tag">Delivery sequence</p><pre id="timeline"></pre>
+<small>Cards count outputs attributable to one answer. An output can pass the parent check even when it took a different claim. Parent fidelity checks whether the actual claims used the supplied visit and result. It cannot authenticate a binding.</small></section>
+<section><h2>3 · Inspect ordered parents</h2>
+<div class="row"><select id="node" aria-label="Record to trace"></select><button id="trace">Show WHENCE</button><button id="verify">Verify by replay</button></div>
+<pre id="proof"></pre><small>Record numbers are local to the replay. WHEN is registration order in the evidence. See the timeline for delivery order.</small><code id="pin"></code></section></div>
+<details open><summary>Save and reopen</summary>
+<div class="row"><button id="save">Save cut</button><button id="restore">Restore cut</button><button id="export">Show checkpoint</button><button id="draft">Show draft</button><button id="import">Open JSON</button></div>
+<textarea id="json" aria-label="Request or checkpoint" placeholder="Paste a request or saved checkpoint"></textarea>
+<small>Save holds one cut until the page closes. Copy JSON to keep a draft or checkpoint. Imported drafts wait for Run draft.</small></details>
+<details><summary>Which conditions are supplied?</summary>
+<p>Each claim and answer is a separate occurrence. The host supplies private job and parent openings, uninterrupted entry and one completion or withdrawal per turn. The receiver retains its opening before suspension. The top control instead looks up the latest opening at resume. Stack entries have no individual exit effects. This example models serialized actions with crossing intervals.</p>
+<p>Visit + supply presents one new supply inside the first meeting with an already offered answer. A fixed extent visits only the original offers. Live enumeration can reach the new offer again. Both versions use append-only lists. Neither establishes unique ticket origin or support for parallel mutation.</p></details></main><script>'use strict'
+;(()=>{
+function open(bounded=false){
+ const l=[],r=[]
+ function accept(here,there,value,use){
+  here.push(value)
+  const limit=there.length
+  for(let i=0;i<(bounded?limit:there.length);i++)use(value,there[i])
+ }
+ return {local:(v,next)=>accept(l,r,v,(a,b)=>next(a,b)),
+         back:(v,next)=>accept(r,l,v,(a,b)=>next(b,a))}
+}
+
+
+const need=(v,k)=>{if(!v)throw Object.assign(Error(k),{reason:k})}
+const sorted=o=>Array.isArray(o)?o.map(sorted):o&&typeof o==='object'?Object.fromEntries(Object.keys(o).sort().map(k=>[k,sorted(o[k])])):o
+const canon=v=>JSON.stringify(sorted(v))
+async function hash(bytes){
+ return Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',bytes)),n=>n.toString(16).padStart(2,'0')).join('')
+}
+async function bind(v){return {...v,receipt:await hash(new TextEncoder().encode(canon(v)))}}
+
+const leaf=(value=2)=>({value,contact:open()})
+function join(left,right){
+ const x=leaf(left.value+right.value)
+ x.parents=Object.freeze([left,right])
+ return x
+}
+
+function book(){
+ const seen=new Map(),openings=new Map(),nodes=[]
+ function id(x){
+   if(!seen.has(x)){
+    const ordered=x.parents?.map(id)??[]
+    if(!openings.has(x.contact))openings.set(x.contact,openings.size+1)
+    const n=nodes.length+1
+    seen.set(x,n);nodes.push({id:n,amount:x.value,contact:openings.get(x.contact),ordered})
+   }
+   return seen.get(x)
+ }
+ function witness(x,why_F,purpose){
+    const n=id(x),{ordered,contact}=nodes[n-1]
+    return {WHAT:n,HOW:'ordered receipt',WHENCE:{WHERE:contact,WHICH:{ordered},WHEN:n,BECAUSE:{why_F,'FOR-WHAT':purpose}}}
+ }
+ return {nodes,id,witness}
+}
+
+function walk(head,consume){
+ let visit=leaf(0)
+ for(let p=head;p;p=p.parents?.[0]){
+   visit=join(visit,p)
+   consume(visit)
+ }
+}
+function form(visit,operand){
+ let first=visit
+ while(first.parents[0].parents)first=first.parents[0]
+ const result=join(first.parents[1],operand)
+ return join(visit,result)
+}
+function births(width,depths,reverse){
+ const positions=[leaf()],made=[]
+ while(positions.length<width)positions.unshift(join(positions[0],leaf(0)))
+ const meet=(step,right)=>made.push(form(step,right))
+ function supply(){
+   for(const depth of depths){
+    const operand=positions[depth-1]??leaf()
+    operand.contact.back(operand,meet)
+   }
+ }
+ if(reverse)supply()
+ walk(positions[0],step=>step.parents[1].contact.local(step,meet))
+ if(!reverse)supply()
+ return made
+}
+const make=join
+function service(where,deliver){
+ function finish(left,right){
+  const [ticket,held]=left.parents,[supply]=right.parents
+  let u=ticket.parents[0],v=supply.parents[0],path=supply
+  while(u.parents&&v.parents){
+   path=make(path,make(u,v))
+   u=u.parents[0];v=v.parents[0]
+  }
+  if(u.parents||v.parents)return
+  const role=make(left,make(ticket.parents[1].parents[1],ticket.parents[0].parents[1]))
+  const operand=make(right,make(supply.parents[1],supply.parents[1].parents[1]))
+  deliver(make(make(make(role,operand),path),held))
+ }
+ function meet(held,offer){offer(held)}
+ function wait(b,job){
+  const held=make(b,job)
+  where(b).local(held,meet)
+  return held
+ }
+ function roles(b,expose){
+  let step={value:0,contact:open()}
+  for(let x=b.parents[1].parents[0];x;x=x.parents?.[0]){
+   step=make(step,x)
+   const visit=step
+   expose(()=>{
+    const ticket=make(visit,b)
+    where(b).back(held=>held.contact.local(make(ticket,held),finish),meet)
+    return ticket
+   })
+  }
+ }
+ function supply(b){where(b).back(held=>held.contact.back(make(b,held),finish),meet)}
+ return {wait,roles,supply}
+}
+const status={v:2,standing:'PROPOSE',automaticSelection:'MAYBE'}
+const labels=['oldVisit','oldVisitPlus','oldResult','oldRole','oldSupply','ownSupply','freshVisit','freshResult','freshRole','freshSupply']
+const modes=['retained','top']
+const defaults=["oldResult","oldRole","oldSupply","oldSupply","oldVisit","oldVisit","start:1","start:2","start:3","start:4","resume:1","resume:3","resume:2","resume:4"]
+const command=/^(start|resume|withdraw):([1-9][0-9]{0,3})$/
+// Each station belongs to one actual job or one actual operand. The call
+// discipline supplies non-interruptible frame setup and restoration.
+function station(){
+ const lanes=[[open()],[open()]]
+ return {
+   enter(i){lanes[i].push(open())},leave(i){lanes[i].pop()},
+   current(i){return lanes[i].at(-1)},clear(i){lanes[i][0]=open()}
+ }
+}
+const actual=a=>a.parents[0].parents[0].parents[1].parents[0].parents[0]
+function receiver(mode,record,stage){
+ function finish(v,x){record.outputs.push(join(v,x))}
+ function route(side){
+   function receive(here,there,claim,answer,where,next){
+     function start(){
+       here.enter(side);there.enter(side)
+       const inlet=there.current(side)
+       here.current(side).local(claim,next)
+       return send=>{
+         try{if(send)(mode==='retained'?inlet:there.current(side)).back(answer,next)}
+         finally{there.leave(side);here.leave(side)}
+       }
+     }
+     if(side||stage!==where)start()(true)
+     else record.turns.push({claim,answer,start,state:'queued'})
+   }
+   function paired(claim,answer){
+     const contribution=join(claim,answer)
+     record.parts.push(contribution)
+     if(side)answer.contact.back(contribution,finish)
+     else answer.contact.local(contribution,finish)
+   }
+   function afterJob(claim,answer){
+     receive(claim.parents[0].guard,actual(answer).parents[side].guard,claim,answer,'parent',paired)
+   }
+   return function encounter(claim,answer){
+     record.encounters.push([side,claim,answer])
+     receive(claim.parents[1].station,answer.parents[1].station,claim,answer,'job',afterJob)
+   }
+ }
+ const stages=[route(0),route(1)]
+ return {
+   claim(c,i,extra){
+     c.parents[0].contact.local(c,(claim,answer)=>{
+       stages[i](claim,answer)
+       if(extra){const send=extra;extra=null;send()}
+     })
+   },
+   send(answer,project){
+     record.answers.push(answer)
+     for(const i of [0,1])project(actual(answer),i).contact.back(answer,stages[i])
+   }
+ }
+}
+// The schedule has handles to continuations. Only the original closure
+// delivers an answer. The trace reader never supplies a claim or target.
+function advance(record,action){
+ const [,op,n]=command.exec(action),turn=record.turns[n-1]
+ need(turn,'absent turn')
+ if(op==='start'){
+   need(turn.state==='queued','start requires queued turn')
+   turn.send=turn.start();turn.state='posted'
+ }else if(op==='withdraw'){
+   need(['queued','posted'].includes(turn.state),'withdraw requires pending turn')
+   if(turn.send)turn.send(false)
+   turn.state='withdrawn'
+ }else{
+   need(turn.state==='posted','resume requires posted turn')
+   const begin=record.parts.length
+   turn.send(true);turn.state='resumed'
+   turn.made=record.parts.slice(begin)
+ }
+}
+function play({width,depth,mode,change,route,actions,extent,stage}){
+ const record={answers:[],parts:[],outputs:[],encounters:[],timeline:[],turns:[]}
+ const birth=()=>{
+   const b=births(width,[depth])[0]
+   for(const operand of b.parents)operand.guard=station()
+   // Select the traversal policy on fresh, unpublished visit contacts.
+   b.parents[0].contact=open(extent==='fixed')
+   return b
+ }
+ const receive=receiver(mode,record,stage)
+ function begin(binding,policy){
+   const project=policy==='all'?(_,i)=>binding.parents[i]:(b,i)=>b.parents[i]
+   const where=policy==='all'||policy==='forward'?()=>binding.contact:b=>b.contact
+   const server=service(where,answer=>receive.send(answer,project))
+   const held=server.wait(binding,leaf(3))
+   held.station=station()
+   const claims=[]
+   function post(i,extra){
+     const claim=join(binding.parents[i],held)
+     claims.push(claim)
+     receive.claim(claim,i,extra)
+   }
+   const tickets=[]
+   function wire(source){
+     const at=[]
+     server.roles(source,t=>at.push(t))
+     return {
+       visit:()=>post(0),result:()=>post(1),plus:()=>post(0,()=>server.supply(source)),
+       role:()=>tickets.push(at[depth-1]()),supply:()=>server.supply(source),
+       original:()=>server.supply(binding)
+     }
+   }
+   return {wire,binding,held,claims,tickets}
+ }
+ const original=Object.freeze(birth()),old=begin(original,route)
+ const other=Object.freeze(birth()),fresh=begin(other,'separate')
+ const source=change==='own'?original:change==='rebuild'?join(...original.parents):
+   join((change==='unused'?birth():other).parents[0],original.parents[1])
+ if(route==='preserve'&&change!=='own')source.contact=original.contact
+ Object.freeze(source)
+ const x=old.wire(source),y=fresh.wire(other)
+ const controls={oldVisit:x.visit,oldVisitPlus:x.plus,oldResult:x.result,oldRole:x.role,oldSupply:x.supply,ownSupply:x.original,
+    freshVisit:y.visit,freshResult:y.result,freshRole:y.role,freshSupply:y.supply}
+ for(const action of actions){
+   if(command.test(action))advance(record,action)
+   else controls[action]()
+   record.timeline.push({action,answers:record.answers.length,encounters:record.encounters.length,
+     contributions:record.parts.length,outputs:record.outputs.length})
+ }
+ return {...record,old,fresh,source}
+}
+// All names and identity comparisons below are readout after firing.
+function summarize(run){
+ const {nodes,id,witness}=book()
+ function lane(x){
+   return {held:id(x.held),binding:id(x.binding),claims:x.claims.map(id),tickets:x.tickets.map(id)}
+ }
+ const original=lane(run.old),fresh=lane(run.fresh),offered=id(run.source)
+ const verdict=x=>x?'IF_THEN':'NOT-SAME'
+ const answers=run.answers.map(answer=>{
+   const [evidence,held]=answer.parents,[joint,tail]=evidence.parents
+   const [left,right]=joint.parents,[ticket,h]=left.parents[0].parents,[source,k]=right.parents[0].parents
+   need(h===held&&k===held,'answer use')
+   let u=ticket.parents[0],v=source.parents[0]
+   const links=[]
+   for(let p=tail;p!==source;p=p.parents[0])links.push(p.parents[1])
+   links.reverse()
+   for(const step of links){
+     need(step.parents[0]===u&&step.parents[1]===v,'ordered descent')
+     u=u.parents[0];v=v.parents[0]
+   }
+   need(!u.parents&&!v.parents,'incomplete descent')
+   return {event:id(answer),held:id(held),source:id(source),ticket:id(ticket),amount:answer.value,
+     links:links.map(id),binding:verdict(source===held.parents[0]),
+     formation:verdict(source.parents[0].parents[1]===source.parents[1].parents[1])}
+ })
+ const encounters=run.encounters.map(([side,c,a])=>({side:side?'result':'visit',claim:id(c),answer:id(a),
+   claimHeld:id(c.parents[1]),answerHeld:id(a.parents[1])}))
+ const parts=run.parts.map(id)
+ const outputs=run.outputs.map(t=>{
+   const [v,x]=t.parents,[vc,va]=v.parents,[xc,xa]=x.parents
+   const vh=vc.parents[1],xh=xc.parents[1],h=va.parents[1]
+   const sameAnswer=va===xa,sameJob=vh===h&&xh===h&&xa.parents[1]===h
+   const producer=a=>a.parents[0].parents[0].parents[1].parents[0].parents[0]
+   const matched=vc.parents[0]===producer(va).parents[0]&&xc.parents[0]===producer(xa).parents[1]
+   return {visitClaim:id(vc),resultClaim:id(xc),visitAnswer:id(va),resultAnswer:id(xa),visitJob:id(vh),resultJob:id(xh),
+      carried:[id(h),id(xa.parents[1])],sameAnswer:verdict(sameAnswer),sameJob:verdict(sameJob),
+      parents:verdict(matched),amount:t.value,
+      fidelity:verdict(sameAnswer&&sameJob&&matched),
+      ...witness(t,'The visit and result contributions met at a continuing opening.','Combine both actual contributions.') }
+ })
+ for(const lane of [original,fresh]){
+   lane.received=outputs.filter(x=>x.sameAnswer==='IF_THEN'&&x.carried[0]===lane.held).length
+   lane.aligned=outputs.filter(x=>x.fidelity==='IF_THEN'&&x.carried[0]===lane.held).length
+ }
+ const turns=run.turns.map(({state,claim,answer,made=[]},i)=>{
+   const eligible=claim.parents[1]===answer.parents[1]&&claim.parents[0]===actual(answer).parents[0]
+   const exact=state!=='resumed'?'MAYBE':verdict(eligible?
+     made.length===1&&made[0].parents[0]===claim&&made[0].parents[1]===answer:!made.length)
+   return {turn:i+1,state,claim:id(claim),answer:id(answer),eligible:verdict(eligible),exact,
+     made:made.map(t=>({event:id(t),claim:id(t.parents[0]),answer:id(t.parents[1])}))}
+ })
+ const pending=turns.filter(t=>t.state==='posted'||t.state==='queued').map(t=>t.turn)
+ const keys=encounters.map(t=>t.claim+'-'+t.answer)
+ const enumeration=keys.length?verdict(new Set(keys).size===keys.length):'MAYBE'
+ const pairing=turns.some(t=>t.exact==='NOT-SAME')?'NOT-SAME':
+   pending.length||!turns.some(t=>t.state==='resumed')?'MAYBE':'IF_THEN'
+ return {original,fresh,offered,answers,encounters,parts,outputs,turns,pending,enumeration,pairing,timeline:run.timeline,nodes,
+    fidelity:outputs.some(x=>x.fidelity==='NOT-SAME')?'NOT-SAME':outputs.length?'IF_THEN':'MAYBE'}
+}
+async function evaluate(program){
+ const {width,depth,mode,change,route,actions,stage,extent}=program
+ need(['fixed','live'].includes(extent)&&['job','parent'].includes(stage),'interruption')
+ need([3,27].includes(width)&&Number.isInteger(depth)&&depth>=1&&depth<=width,'width or depth')
+ need(modes.includes(mode),'receiving mode')
+ need(['borrow','own','unused','rebuild'].includes(change),'formation')
+ need(['forward','preserve','all','separate'].includes(route),'delivery')
+ need(Array.isArray(actions)&&actions.length<=64&&actions.filter(x=>labels.includes(x)).length<=20&&Array.from(actions).every(x=>labels.includes(x)||typeof x==='string'&&command.test(x)),'schedule')
+ return bind({format:'fabric-opening/1',program,result:summarize(play(program)),authority:'MAYBE',
+   BECAUSE:'The installed listening places determine actual use. Private openings, uninterrupted entry, one-shot resumption and the traversal policy are supplied.'})
+}
+function trace(result,id){
+ const {nodes}=result
+ need(Number.isInteger(id)&&id>=1&&id<=nodes.length,'record')
+ const seen=new Set(),ordered=[]
+ function visit(n){
+   if(seen.has(n))return
+   const t=nodes[n-1]
+   t.ordered.forEach(visit);seen.add(n)
+   const use=result.outputs.find(o=>o.WHAT===n)
+   ordered.push({WHAT:n,amount:t.amount,HOW:t.ordered.length?'receive':'input',
+     WHENCE:{WHERE:t.contact,WHICH:{ordered:t.ordered},WHEN:n,BECAUSE:use?.WHENCE.BECAUSE??{
+       why_F:t.ordered.length?'These ordered operands supplied the sum.':'Supplied input.',
+       'FOR-WHAT':t.ordered.length?'Form this occurrence.':'Begin a construction.'}}})
+ }
+ visit(id);return ordered
+}
+async function dispatch(request){
+ try{
+   const q=structuredClone(request),op=q?.op
+   const allowed={job:['width','depth','change','route','mode','actions','stage','extent'],act:['checkpoint','action'],
+     withdraw:['checkpoint','turn'],verify:['checkpoint'],trace:['checkpoint','id']}
+   need(q?.v===2&&typeof op==='string'&&Object.hasOwn(allowed,op),'operation')
+   need(Object.keys(q).every(k=>k==='v'||k==='op'||allowed[op].includes(k)),'fields')
+   if(op!=='job')need(q.checkpoint?.format==='fabric-opening/1','checkpoint')
+   const {width=3,depth=2,change='own',route='forward',mode='retained',actions=defaults,stage='job',extent='fixed'}=op==='job'?q:q.checkpoint.program
+   const p={width,depth,change,route,mode,actions,stage,extent}
+   let checkpoint=await evaluate(p)
+   if(op!=='job')need(canon(checkpoint)===canon(q.checkpoint),'checkpoint replay')
+   if(op==='act')checkpoint=await evaluate({...p,actions:[...actions,q.action]})
+   if(op==='withdraw'){
+     need(Number.isInteger(q.turn),'turn')
+     checkpoint=await evaluate({...p,actions:[...actions,'withdraw:'+q.turn]})
+   }
+   return {...status,op,verdict:'IF_THEN',checkpoint,receipt:checkpoint.receipt,
+     ...(op==='trace'?{trace:trace(checkpoint.result,q.id)}:{}),BECAUSE:checkpoint.BECAUSE}
+ }catch(e){return {...status,verdict:'NO',issue:e.reason??'execution or shape',BECAUSE:'Request or replay did not meet the supplied conditions.'}}
+}
+const api=Object.freeze({dispatch})
+if(typeof module!=='undefined'){
+ module.exports=api
+ if(require.main===module){
+  let q
+  try{q=JSON.parse(require('node:fs').readFileSync(0,'utf8'))}catch{q=null}
+  dispatch(q).then(r=>console.log(JSON.stringify(r,null,2))).catch(e=>{console.error(e);process.exitCode=1})
+ }
+}else window.Job=api
+})()
+'use strict'
+function mount(document,dispatch){
+ const el=id=>document.getElementById(id),text=(id,value)=>el(id).textContent=value
+ const controls=['change','mode','route','depth','width','stage','extent','actions']
+ let current=null,saved=null,epoch=0
+ const draft=()=>({v:2,op:'job',width:Number(el('width').value),depth:Number(el('depth').value),
+   stage:el('stage').value,extent:el('extent').value,change:el('change').value,mode:el('mode').value,route:el('route').value,actions:el('actions').value.split(/\s+/).filter(Boolean)})
+ function fields(p){
+   for(const id of controls)el(id).value=id==='actions'?p.actions.join(' '):String(p[id])
+ }
+ function stale(message='Draft changed · Run draft to view a new result.'){
+   epoch++;current=null;el('live').hidden=true;text('status',message)
+ }
+ function view(c){
+   const r=c.result
+   for(const [u,prefix] of [[r.original,'old'],[r.fresh,'new']]){
+     text(prefix+'State',u.received?u.received+' continued':'Waiting')
+     text(prefix+'Detail','Held #'+u.held+' · '+r.answers.filter(x=>x.held===u.held).length+' answers · '+u.aligned+' aligned outputs')
+   }
+   text('notice','Pairing '+r.pairing+' · Enumeration '+r.enumeration+' · Parents '+r.fidelity+' · '+r.outputs.length+' outputs')
+   text('turns',r.turns.map(t=>t.turn+'  '+t.state+' · intended #'+t.claim+' + #'+t.answer+' → '+(t.made.map(x=>'#'+x.claim+' + #'+x.answer).join(', ')||'—')+' · '+t.exact).join('\n')||'No visit encountered.')
+   text('pending',r.pending.length+' waiting')
+   el('turn').value=String(r.pending[0]??1)
+   text('returns',r.outputs.map(x=>'#'+x.WHAT+'  ·  amount '+x.amount+'  ·  '+x.fidelity+'\n  Claims #'+x.visitClaim+' and #'+x.resultClaim+'\n  Answers #'+x.visitAnswer+' and #'+x.resultAnswer+' · '+x.sameAnswer+
+    '\n  Claim jobs #'+x.visitJob+' and #'+x.resultJob+' · '+x.sameJob+'\n  Supplied parents '+x.parents+' · Binding occurrence '+r.answers.find(a=>a.event===x.visitAnswer).binding).join('\n\n')||'No output yet.')
+   text('timeline',r.timeline.map((t,i)=>(i+1)+'  '+t.action+' · '+t.answers+' answers → '+t.contributions+' contributions → '+t.outputs+' outputs').join('\n')||'No deliveries yet.')
+   const select=el('node')
+   select.replaceChildren()
+   for(const n of r.nodes){
+     const option=document.createElement('option')
+     option.value=String(n.id)
+     option.textContent='#'+n.id+' · '+n.amount+' · '+(n.ordered.map(id=>'#'+id).join(' + ')||'input')
+     select.add(option)
+   }
+   select.value=String(r.outputs.find(x=>x.fidelity==='NOT-SAME')?.WHAT??r.outputs.at(-1)?.WHAT??r.answers.at(-1)?.event??r.original.held)
+   text('pin','SHA-256 · '+c.receipt)
+   el('live').hidden=false
+ }
+ async function show(id){
+   const turn=epoch
+   if(!current)return
+   const r=await dispatch({v:2,op:'trace',checkpoint:current,id})
+   if(epoch!==turn)return
+   if(r.verdict==='NO'){stale('NO · '+r.issue);return}
+   const root=r.trace.at(-1)
+   text('proof',JSON.stringify(root,null,2)+'\n\nOrdered support\n'+r.trace.map(n=>'#'+n.WHAT+' · '+n.amount+' ← '+(n.WHENCE.WHICH.ordered.map(i=>'#'+i).join(' + ')||'input')+' · contact '+n.WHENCE.WHERE).join('\n'))
+ }
+ async function run(q){
+   stale('Replaying…')
+   const turn=epoch,r=await dispatch(q)
+   if(turn!==epoch)return
+   if(!r.checkpoint){stale('NO · '+r.issue);return}
+   current=r.checkpoint
+   fields(current.program);view(current)
+   text('status',q.op==='verify'?'IF_THEN · Verified by replay.':'IF_THEN · Schedule replayed.')
+   return show(Number(el('node').value))
+ }
+ const q={actions:["oldResult","oldRole","oldSupply","oldSupply","oldVisit","oldVisit","start:1","start:2","start:3","start:4","resume:1","resume:3","resume:2","resume:4"]}
+ const started=q.actions.slice(0,10),add=['oldResult','oldRole','oldSupply','oldVisitPlus','start:1','start:2','resume:1','resume:2']
+const cases={demo:{},top:{mode:'top'},parent:{stage:'parent'},pause:{actions:started},cut:{actions:started.concat('withdraw:1','resume:3','resume:2','resume:4')},extra:{actions:add},liveCase:{extent:'live',actions:add.concat('start:3','resume:3')},repeat:{actions:['oldResult',...q.actions]},foreign:{route:'all',change:'borrow',actions:[...q.actions,'freshResult','freshVisit','freshRole','freshSupply','start:5','resume:5']}}
+ const choose=id=>run({v:2,op:'job',...cases[id]})
+ const turn=op=>action(op+':'+el('turn').value)
+ const action=a=>current?run({v:2,op:'act',checkpoint:current,action:a}):run({...draft(),actions:[...draft().actions,a]})
+ const write=x=>{el('json').value=JSON.stringify(x,null,2)}
+ for(const id of controls)el(id).oninput=()=>stale()
+ const buttons={
+  ...Object.fromEntries(Object.keys(cases).map(id=>[id,()=>choose(id)])),
+  start:()=>turn('start'),resume:()=>turn('resume'),withdraw:()=>turn('withdraw'),
+  empty:()=>run({...draft(),actions:[]}),run:()=>run(draft()),
+  ...Object.fromEntries(['oldVisitPlus','oldVisit','oldResult','oldRole','oldSupply','ownSupply','freshVisit','freshResult','freshRole','freshSupply'].map(x=>[x,()=>action(x)])),
+  undo:()=>run({...draft(),actions:draft().actions.slice(0,-1)}),
+  trace:()=>show(Number(el('node').value)),verify:()=>run({v:2,op:'verify',checkpoint:current}),
+  save:()=>{if(!current)return text('status','Run the draft first.');saved=structuredClone(current);text('status','Saved in this page.')},
+  restore:()=>saved?run({v:2,op:'verify',checkpoint:saved}):text('status','Save a cut first.'),
+  export:()=>current?write(current):text('status','Run the draft first.'),draft:()=>write({draft:draft()}),
+  import:()=>{
+   const q=JSON.parse(el('json').value)
+   if(q?.draft){stale('Draft imported.');fields(q.draft);return}
+   return run(q?.format?{v:2,op:'verify',checkpoint:q}:q)
+  }
+ }
+ for(const [id,fn] of Object.entries(buttons))el(id).onclick=async()=>{try{await fn()}catch{stale('NO · Could not read this request.')}}
+ return choose('demo')
+}
+if(typeof module!=='undefined')module.exports=mount
+else mount(document,window.Job.dispatch)
+</script></html>
