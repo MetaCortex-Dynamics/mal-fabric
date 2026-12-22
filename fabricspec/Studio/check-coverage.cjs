@@ -1,0 +1,78 @@
+'use strict'
+const {a,sdk,el,click,read,file,sha,exportFile}=require('./test-panel.cjs')
+const panel=require('./panel-regression.cjs')
+const p={own:'A',site:'D',link:'D',end:'R'}
+const yes={reverse:['A','THIS']},no={reverse:['C','NO']},d={duty:'A'},c={duty:'C'},A={reply:'A'},B={reply:'B'}
+const prefix=[c,no,B],late=[...prefix,d,yes],restored=[...late,A]
+async function test(){
+ const run=(seq,program=p)=>sdk.coverage(program,seq)
+ const initial=await run([])
+ a.deepEqual(initial.duties,[]);a.equal(initial.closure,'MAYBE')
+ const first=await run(prefix),lost=await run(late),final=await run(restored)
+ a.deepEqual(first.views.seen.offers,['B'])
+ a.deepEqual(first.views.signed.offers,[])
+ a.deepEqual(lost.views.seen.offers,[])
+ a.deepEqual(lost.history[3].changes.seen.removed,first.views.seen.proofs)
+ a.deepEqual(final.views.signed.offers,['B'])
+ const founder=final.views.signed.founder
+ const old=first.views.seen.founder
+ a.deepEqual(final.events[old],first.events[old]);a.deepEqual(final.events[old].detail.pair,[6,6])
+ const proof=await sdk.coverageTrace(final.checkpoint,founder)
+ const witness=proof.witnesses.at(-1)
+ a.deepEqual(witness.HOW.detail.positions,['B','A'])
+ a.deepEqual(witness.HOW.detail.grounds.map(g=>g.answer),['THIS','NO'])
+ a.deepEqual(witness.WHENCE.WHICH.ordered.map(u=>u.role),['own','site','link','activation','reply 1','reply 2','duty A','reverse THIS','duty C','reverse NO'])
+ a.equal((await sdk.coverageVerify(final.checkpoint,proof)).verdict,'IF_THEN')
+ witness.WHENCE.WHICH.ordered.reverse()
+ a.equal((await sdk.coverageVerify(final.checkpoint,proof)).issue,'proof-mismatch')
+ const corrupted=structuredClone(final.checkpoint)
+ corrupted.events[founder].parents[4]=corrupted.events[founder].parents[5]
+ delete corrupted.receipt;corrupted.receipt=sha(JSON.stringify(corrupted))
+ a.equal((await sdk.coverageVerify(corrupted)).issue,'checkpoint-mismatch')
+ for(let k=0;k<=restored.length;k++){
+  const part=await run(restored.slice(0,k)),r=await sdk.coverageResume(part.checkpoint,restored.slice(k))
+  a.deepEqual(r.checkpoint,final.checkpoint)
+ }
+ const before=await run([no,yes,d,c,A,B])
+ a.deepEqual(before.views.signed.offers,['B'])
+ const missing=await run([d,yes,no,A,B])
+ a.equal(missing.duties.length,1);a.deepEqual(missing.views.signed.offers,[])
+ const silent=await run([d,c,yes,A,B])
+ a.deepEqual(silent.views.signed.offers,[]);a.deepEqual(silent.views.silence.offers,['B'])
+ const stale=await run([d,c,yes,A,B,{stale:no}])
+ a.deepEqual(stale.views.signed.offers,[]);a.deepEqual(stale.views.pool.offers,['B'])
+ const repeat=await run([d,c,no,yes,A,A]);a.deepEqual(repeat.views.signed.offers,[])
+ const conflict=await run([...prefix,{reverse:['C','THIS']}])
+ a.equal(conflict.result,'NOT-SAME');a.deepEqual(conflict.conflict,['C']);a.deepEqual(conflict.views.signed.offers,['B'])
+ const held=await run(restored,{...p,withheld:['BC']})
+ a.equal(held.duties.length,2);a.deepEqual(held.views.signed.offers,[])
+ const released=await sdk.coverageResume(held.checkpoint,[{fact:'BC'}])
+ a.deepEqual(released.views.signed.offers,['B'])
+ a(released.events[released.views.signed.founder].roles.includes('contact BC'))
+ const destination=await run(restored,{...p,withheld:['AB']})
+ a.deepEqual(destination.views.signed.offers,[])
+ const extra=await run([...restored,{duty:'G'},{reverse:['G','NO']}],{...p,toggle:'blind'})
+ a.equal(extra.result,'NOT-SAME');a.deepEqual(extra.views.signed.offers,['B']);a.deepEqual(extra.views.seen.offers,[])
+ const anchor=await run([d,c,A,B,{anchor:'AC'}])
+ a.deepEqual(anchor.views.signed.offers,['B'])
+ const derivation=await sdk.coverageTrace(anchor.checkpoint,anchor.views.signed.founder)
+ a(derivation.events.some(e=>e.kind==='anchor'));a.equal(derivation.events.filter(e=>e.kind==='derived').length,2)
+ for(const action of [{duty:'G'},{reply:'C'},{reverse:['C',0]},{anchor:'ZZ'},{fact:'BC'},{step:1}])a.equal((await run([action])).verdict,'NO')
+ console.log('provisional',old,'signed founder',founder,'receipts',first.receipt,final.receipt)
+ await panel('coverage','cv',p,prefix,async()=>{
+  for(const [key,r] of Object.entries({Late:lost,Missing:missing,Held:held,Complete:final,Repeat:repeat,Silent:silent,Conflict:conflict,Extra:extra,AnchorDemo:anchor})){
+   await click('cv'+key);a.deepEqual(await exportFile('cvSave'),r.checkpoint)
+  }
+  await file(held.checkpoint,'cvFile');el.cvFact.value='BC';await click('cvSupply')
+  a.deepEqual(await exportFile('cvSave'),released.checkpoint)
+  await file(first.checkpoint,'cvFile')
+  el.cvDuty.value='A';await click('cvAdd')
+  el.cvAt.value='A';el.cvSign.value='THIS';await click('cvRespond')
+  el.cvReply.value='A';await click('cvSend')
+  a.deepEqual(await exportFile('cvSave'),final.checkpoint)
+  a.match(read('cvSummary'),/Two signs · B/);a.match(read('cvHistory'),/lost #/)
+  el.cvProgram.value=JSON.stringify(p);await click('cvBegin')
+  a.deepEqual(await exportFile('cvSave'),initial.checkpoint)
+ })
+}
+test().catch(e=>{console.error(e);process.exitCode=1})
