@@ -2,6 +2,13 @@
 
 [![Release DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.22739341.svg)](https://doi.org/10.5281/zenodo.22739341) [![Concept DOI](https://zenodo.org/badge/1362150755.svg)](https://doi.org/10.5281/zenodo.22678127) [![Paper A DOI](https://img.shields.io/badge/Paper_A-10.5281%2Fzenodo.22677712-blue)](https://doi.org/10.5281/zenodo.22677712) [![Paper B DOI](https://img.shields.io/badge/Paper_B-10.5281%2Fzenodo.22715312-blue)](https://doi.org/10.5281/zenodo.22715312)
 
+**Try FabricSpec** · [SDK and Studio guide](fabricspec/README.md)
+
+Open `fabricspec/Studio/index.html` locally to edit a construction and trace a
+result. With Node.js 22 or later, run `node fabricspec/compare.cjs` to compare
+two deliveries from one saved state. The JavaScript tools are a separate
+developer preview and leave the versioned fabric specifications unchanged.
+
 MaL Fabric defines deterministic canonical static semantics, governed
 admission, and synchronous execution for a MaL-native software-FPGA fabric.
 Version 0.3.0 preserves the sealed V3.1 and V3.2 substrates and adds the

@@ -8,6 +8,20 @@ Open [Studio/index.html](Studio/index.html) in a current browser. Select **Const
 
 For a second example, choose **Allocation → Both eligible → Compare both**. Open each branch to see which request received the three holdings and which is still pending. **Stranded split** shows what happens when partial assignments are permanent.
 
+## Compare two deliveries
+
+Run `node compare.cjs` here. The [example](compare.cjs) saves a cut after
+three identical parts become available. Either customer can receive them.
+Both runs deliver the same parts, yet each receipt names a different
+request and leaves the other pending. Inspect the first ordered input of
+each join to see which request it used.
+
+The final run assigns one part to each customer. The third part is
+still available, but neither customer can now receive three. In joint mode
+a single operation takes all three together. The caller chooses the
+recipient. This bounded example assumes exclusive operations and provides
+no automatic scheduling, fairness guarantee or distributed locking.
+
 ## Use the SDK
 
 Run with Node.js 22 or later from this folder.
