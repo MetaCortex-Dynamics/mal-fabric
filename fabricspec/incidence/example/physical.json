@@ -1,0 +1,1263 @@
+{
+ "creator": "made-up example, mal-fabric incidence",
+ "modules": {
+  "top": {
+   "settings": {},
+   "attributes": {},
+   "ports": {
+    "clk_i": {
+     "direction": "input",
+     "bits": [
+      10
+     ]
+    }
+   },
+   "cells": {
+    "clk_ibuf": {
+     "hide_name": 0,
+     "type": "IBUF",
+     "parameters": {},
+     "attributes": {
+      "NEXTPNR_BEL": "X0Y6/IOBA",
+      "BEL_STRENGTH": "00000000000000000000000000000101"
+     },
+     "port_directions": {
+      "I": "input",
+      "O": "output"
+     },
+     "connections": {
+      "I": [
+       10
+      ],
+      "O": [
+       11
+      ]
+     }
+    },
+    "start_lut": {
+     "hide_name": 0,
+     "type": "LUT1",
+     "parameters": {},
+     "attributes": {
+      "NEXTPNR_BEL": "X1Y6/LUT0",
+      "BEL_STRENGTH": "00000000000000000000000000000101"
+     },
+     "port_directions": {
+      "I0": "input",
+      "F": "output"
+     },
+     "connections": {
+      "I0": [
+       12
+      ],
+      "F": [
+       13
+      ]
+     }
+    },
+    "start": {
+     "hide_name": 0,
+     "type": "DFF",
+     "parameters": {},
+     "attributes": {
+      "NEXTPNR_BEL": "X1Y6/DFF0",
+      "BEL_STRENGTH": "00000000000000000000000000000110"
+     },
+     "port_directions": {
+      "CLK": "input",
+      "D": "input",
+      "Q": "output"
+     },
+     "connections": {
+      "CLK": [
+       11
+      ],
+      "D": [
+       13
+      ],
+      "Q": [
+       12
+      ]
+     }
+    },
+    "ring1s1": {
+     "hide_name": 0,
+     "type": "LUT2",
+     "parameters": {},
+     "attributes": {
+      "NEXTPNR_BEL": "X2Y2/LUT0",
+      "BEL_STRENGTH": "00000000000000000000000000000110"
+     },
+     "port_directions": {
+      "I0": "input",
+      "I1": "input",
+      "F": "output"
+     },
+     "connections": {
+      "I0": [
+       18
+      ],
+      "I1": [
+       12
+      ],
+      "F": [
+       14
+      ]
+     }
+    },
+    "ring1s2": {
+     "hide_name": 0,
+     "type": "LUT1",
+     "parameters": {},
+     "attributes": {
+      "NEXTPNR_BEL": "X2Y2/LUT1",
+      "BEL_STRENGTH": "00000000000000000000000000000110"
+     },
+     "port_directions": {
+      "I0": "input",
+      "F": "output"
+     },
+     "connections": {
+      "I0": [
+       14
+      ],
+      "F": [
+       15
+      ]
+     }
+    },
+    "ring1s3": {
+     "hide_name": 0,
+     "type": "LUT1",
+     "parameters": {},
+     "attributes": {
+      "NEXTPNR_BEL": "X2Y2/LUT2",
+      "BEL_STRENGTH": "00000000000000000000000000000110"
+     },
+     "port_directions": {
+      "I0": "input",
+      "F": "output"
+     },
+     "connections": {
+      "I0": [
+       15
+      ],
+      "F": [
+       16
+      ]
+     }
+    },
+    "ring1s4": {
+     "hide_name": 0,
+     "type": "LUT1",
+     "parameters": {},
+     "attributes": {
+      "NEXTPNR_BEL": "X2Y2/LUT3",
+      "BEL_STRENGTH": "00000000000000000000000000000110"
+     },
+     "port_directions": {
+      "I0": "input",
+      "F": "output"
+     },
+     "connections": {
+      "I0": [
+       16
+      ],
+      "F": [
+       17
+      ]
+     }
+    },
+    "ring1s5": {
+     "hide_name": 0,
+     "type": "LUT1",
+     "parameters": {},
+     "attributes": {
+      "NEXTPNR_BEL": "X2Y2/LUT4",
+      "BEL_STRENGTH": "00000000000000000000000000000110"
+     },
+     "port_directions": {
+      "I0": "input",
+      "F": "output"
+     },
+     "connections": {
+      "I0": [
+       17
+      ],
+      "F": [
+       18
+      ]
+     }
+    },
+    "ring1_toggle_lut": {
+     "hide_name": 0,
+     "type": "LUT1",
+     "parameters": {
+      "INIT": "00000000000000000000000000000001"
+     },
+     "attributes": {
+      "NEXTPNR_BEL": "X3Y2/LUT0",
+      "BEL_STRENGTH": "00000000000000000000000000000101"
+     },
+     "port_directions": {
+      "I0": "input",
+      "F": "output"
+     },
+     "connections": {
+      "I0": [
+       19
+      ],
+      "F": [
+       20
+      ]
+     }
+    },
+    "ring1_toggle": {
+     "hide_name": 0,
+     "type": "DFF",
+     "parameters": {},
+     "attributes": {
+      "NEXTPNR_BEL": "X3Y2/DFF0",
+      "BEL_STRENGTH": "00000000000000000000000000000110"
+     },
+     "port_directions": {
+      "CLK": "input",
+      "D": "input",
+      "Q": "output"
+     },
+     "connections": {
+      "CLK": [
+       18
+      ],
+      "D": [
+       20
+      ],
+      "Q": [
+       19
+      ]
+     }
+    },
+    "ring1_sync_lut": {
+     "hide_name": 0,
+     "type": "LUT1",
+     "parameters": {},
+     "attributes": {
+      "NEXTPNR_BEL": "X3Y2/LUT1",
+      "BEL_STRENGTH": "00000000000000000000000000000101"
+     },
+     "port_directions": {
+      "I0": "input",
+      "F": "output"
+     },
+     "connections": {
+      "I0": [
+       19
+      ],
+      "F": [
+       22
+      ]
+     }
+    },
+    "ring1_sync": {
+     "hide_name": 0,
+     "type": "DFF",
+     "parameters": {},
+     "attributes": {
+      "NEXTPNR_BEL": "X3Y2/DFF1",
+      "BEL_STRENGTH": "00000000000000000000000000000110"
+     },
+     "port_directions": {
+      "CLK": "input",
+      "D": "input",
+      "Q": "output"
+     },
+     "connections": {
+      "CLK": [
+       11
+      ],
+      "D": [
+       22
+      ],
+      "Q": [
+       21
+      ]
+     }
+    },
+    "ring2s1": {
+     "hide_name": 0,
+     "type": "LUT2",
+     "parameters": {},
+     "attributes": {
+      "NEXTPNR_BEL": "X11Y2/LUT0",
+      "BEL_STRENGTH": "00000000000000000000000000000110"
+     },
+     "port_directions": {
+      "I0": "input",
+      "I1": "input",
+      "F": "output"
+     },
+     "connections": {
+      "I0": [
+       27
+      ],
+      "I1": [
+       12
+      ],
+      "F": [
+       23
+      ]
+     }
+    },
+    "ring2s2": {
+     "hide_name": 0,
+     "type": "LUT1",
+     "parameters": {},
+     "attributes": {
+      "NEXTPNR_BEL": "X11Y2/LUT1",
+      "BEL_STRENGTH": "00000000000000000000000000000110"
+     },
+     "port_directions": {
+      "I0": "input",
+      "F": "output"
+     },
+     "connections": {
+      "I0": [
+       23
+      ],
+      "F": [
+       24
+      ]
+     }
+    },
+    "ring2s3": {
+     "hide_name": 0,
+     "type": "LUT1",
+     "parameters": {},
+     "attributes": {
+      "NEXTPNR_BEL": "X11Y2/LUT2",
+      "BEL_STRENGTH": "00000000000000000000000000000110"
+     },
+     "port_directions": {
+      "I0": "input",
+      "F": "output"
+     },
+     "connections": {
+      "I0": [
+       24
+      ],
+      "F": [
+       25
+      ]
+     }
+    },
+    "ring2s4": {
+     "hide_name": 0,
+     "type": "LUT1",
+     "parameters": {},
+     "attributes": {
+      "NEXTPNR_BEL": "X11Y2/LUT3",
+      "BEL_STRENGTH": "00000000000000000000000000000110"
+     },
+     "port_directions": {
+      "I0": "input",
+      "F": "output"
+     },
+     "connections": {
+      "I0": [
+       25
+      ],
+      "F": [
+       26
+      ]
+     }
+    },
+    "ring2s5": {
+     "hide_name": 0,
+     "type": "LUT1",
+     "parameters": {},
+     "attributes": {
+      "NEXTPNR_BEL": "X11Y2/LUT4",
+      "BEL_STRENGTH": "00000000000000000000000000000110"
+     },
+     "port_directions": {
+      "I0": "input",
+      "F": "output"
+     },
+     "connections": {
+      "I0": [
+       26
+      ],
+      "F": [
+       27
+      ]
+     }
+    },
+    "ring2_toggle_lut": {
+     "hide_name": 0,
+     "type": "LUT1",
+     "parameters": {
+      "INIT": "00000000000000000000000000000001"
+     },
+     "attributes": {
+      "NEXTPNR_BEL": "X12Y2/LUT0",
+      "BEL_STRENGTH": "00000000000000000000000000000101"
+     },
+     "port_directions": {
+      "I0": "input",
+      "F": "output"
+     },
+     "connections": {
+      "I0": [
+       28
+      ],
+      "F": [
+       29
+      ]
+     }
+    },
+    "ring2_toggle": {
+     "hide_name": 0,
+     "type": "DFF",
+     "parameters": {},
+     "attributes": {
+      "NEXTPNR_BEL": "X12Y2/DFF0",
+      "BEL_STRENGTH": "00000000000000000000000000000110"
+     },
+     "port_directions": {
+      "CLK": "input",
+      "D": "input",
+      "Q": "output"
+     },
+     "connections": {
+      "CLK": [
+       27
+      ],
+      "D": [
+       29
+      ],
+      "Q": [
+       28
+      ]
+     }
+    },
+    "ring2_sync_lut": {
+     "hide_name": 0,
+     "type": "LUT1",
+     "parameters": {},
+     "attributes": {
+      "NEXTPNR_BEL": "X12Y2/LUT1",
+      "BEL_STRENGTH": "00000000000000000000000000000101"
+     },
+     "port_directions": {
+      "I0": "input",
+      "F": "output"
+     },
+     "connections": {
+      "I0": [
+       28
+      ],
+      "F": [
+       31
+      ]
+     }
+    },
+    "ring2_sync": {
+     "hide_name": 0,
+     "type": "DFF",
+     "parameters": {},
+     "attributes": {
+      "NEXTPNR_BEL": "X12Y2/DFF1",
+      "BEL_STRENGTH": "00000000000000000000000000000110"
+     },
+     "port_directions": {
+      "CLK": "input",
+      "D": "input",
+      "Q": "output"
+     },
+     "connections": {
+      "CLK": [
+       11
+      ],
+      "D": [
+       31
+      ],
+      "Q": [
+       30
+      ]
+     }
+    },
+    "ring3s1": {
+     "hide_name": 0,
+     "type": "LUT2",
+     "parameters": {},
+     "attributes": {
+      "NEXTPNR_BEL": "X2Y11/LUT0",
+      "BEL_STRENGTH": "00000000000000000000000000000110"
+     },
+     "port_directions": {
+      "I0": "input",
+      "I1": "input",
+      "F": "output"
+     },
+     "connections": {
+      "I0": [
+       36
+      ],
+      "I1": [
+       12
+      ],
+      "F": [
+       32
+      ]
+     }
+    },
+    "ring3s2": {
+     "hide_name": 0,
+     "type": "LUT1",
+     "parameters": {},
+     "attributes": {
+      "NEXTPNR_BEL": "X2Y11/LUT1",
+      "BEL_STRENGTH": "00000000000000000000000000000110"
+     },
+     "port_directions": {
+      "I0": "input",
+      "F": "output"
+     },
+     "connections": {
+      "I0": [
+       32
+      ],
+      "F": [
+       33
+      ]
+     }
+    },
+    "ring3s3": {
+     "hide_name": 0,
+     "type": "LUT1",
+     "parameters": {},
+     "attributes": {
+      "NEXTPNR_BEL": "X2Y11/LUT2",
+      "BEL_STRENGTH": "00000000000000000000000000000110"
+     },
+     "port_directions": {
+      "I0": "input",
+      "F": "output"
+     },
+     "connections": {
+      "I0": [
+       33
+      ],
+      "F": [
+       34
+      ]
+     }
+    },
+    "ring3s4": {
+     "hide_name": 0,
+     "type": "LUT1",
+     "parameters": {},
+     "attributes": {
+      "NEXTPNR_BEL": "X2Y11/LUT3",
+      "BEL_STRENGTH": "00000000000000000000000000000110"
+     },
+     "port_directions": {
+      "I0": "input",
+      "F": "output"
+     },
+     "connections": {
+      "I0": [
+       34
+      ],
+      "F": [
+       35
+      ]
+     }
+    },
+    "ring3s5": {
+     "hide_name": 0,
+     "type": "LUT1",
+     "parameters": {},
+     "attributes": {
+      "NEXTPNR_BEL": "X2Y11/LUT4",
+      "BEL_STRENGTH": "00000000000000000000000000000110"
+     },
+     "port_directions": {
+      "I0": "input",
+      "F": "output"
+     },
+     "connections": {
+      "I0": [
+       35
+      ],
+      "F": [
+       36
+      ]
+     }
+    },
+    "ring3_toggle_lut": {
+     "hide_name": 0,
+     "type": "LUT1",
+     "parameters": {
+      "INIT": "00000000000000000000000000000001"
+     },
+     "attributes": {
+      "NEXTPNR_BEL": "X3Y11/LUT0",
+      "BEL_STRENGTH": "00000000000000000000000000000101"
+     },
+     "port_directions": {
+      "I0": "input",
+      "F": "output"
+     },
+     "connections": {
+      "I0": [
+       37
+      ],
+      "F": [
+       38
+      ]
+     }
+    },
+    "ring3_toggle": {
+     "hide_name": 0,
+     "type": "DFF",
+     "parameters": {},
+     "attributes": {
+      "NEXTPNR_BEL": "X3Y11/DFF0",
+      "BEL_STRENGTH": "00000000000000000000000000000110"
+     },
+     "port_directions": {
+      "CLK": "input",
+      "D": "input",
+      "Q": "output"
+     },
+     "connections": {
+      "CLK": [
+       36
+      ],
+      "D": [
+       38
+      ],
+      "Q": [
+       37
+      ]
+     }
+    },
+    "ring3_sync_lut": {
+     "hide_name": 0,
+     "type": "LUT1",
+     "parameters": {},
+     "attributes": {
+      "NEXTPNR_BEL": "X3Y11/LUT1",
+      "BEL_STRENGTH": "00000000000000000000000000000101"
+     },
+     "port_directions": {
+      "I0": "input",
+      "F": "output"
+     },
+     "connections": {
+      "I0": [
+       37
+      ],
+      "F": [
+       40
+      ]
+     }
+    },
+    "ring3_sync": {
+     "hide_name": 0,
+     "type": "DFF",
+     "parameters": {},
+     "attributes": {
+      "NEXTPNR_BEL": "X3Y11/DFF1",
+      "BEL_STRENGTH": "00000000000000000000000000000110"
+     },
+     "port_directions": {
+      "CLK": "input",
+      "D": "input",
+      "Q": "output"
+     },
+     "connections": {
+      "CLK": [
+       11
+      ],
+      "D": [
+       40
+      ],
+      "Q": [
+       39
+      ]
+     }
+    },
+    "ring4s1": {
+     "hide_name": 0,
+     "type": "LUT2",
+     "parameters": {},
+     "attributes": {
+      "NEXTPNR_BEL": "X11Y11/LUT0",
+      "BEL_STRENGTH": "00000000000000000000000000000110"
+     },
+     "port_directions": {
+      "I0": "input",
+      "I1": "input",
+      "F": "output"
+     },
+     "connections": {
+      "I0": [
+       45
+      ],
+      "I1": [
+       12
+      ],
+      "F": [
+       41
+      ]
+     }
+    },
+    "ring4s2": {
+     "hide_name": 0,
+     "type": "LUT1",
+     "parameters": {},
+     "attributes": {
+      "NEXTPNR_BEL": "X11Y11/LUT1",
+      "BEL_STRENGTH": "00000000000000000000000000000110"
+     },
+     "port_directions": {
+      "I0": "input",
+      "F": "output"
+     },
+     "connections": {
+      "I0": [
+       41
+      ],
+      "F": [
+       42
+      ]
+     }
+    },
+    "ring4s3": {
+     "hide_name": 0,
+     "type": "LUT1",
+     "parameters": {},
+     "attributes": {
+      "NEXTPNR_BEL": "X11Y11/LUT2",
+      "BEL_STRENGTH": "00000000000000000000000000000110"
+     },
+     "port_directions": {
+      "I0": "input",
+      "F": "output"
+     },
+     "connections": {
+      "I0": [
+       42
+      ],
+      "F": [
+       43
+      ]
+     }
+    },
+    "ring4s4": {
+     "hide_name": 0,
+     "type": "LUT1",
+     "parameters": {},
+     "attributes": {
+      "NEXTPNR_BEL": "X11Y11/LUT3",
+      "BEL_STRENGTH": "00000000000000000000000000000110"
+     },
+     "port_directions": {
+      "I0": "input",
+      "F": "output"
+     },
+     "connections": {
+      "I0": [
+       43
+      ],
+      "F": [
+       44
+      ]
+     }
+    },
+    "ring4s5": {
+     "hide_name": 0,
+     "type": "LUT1",
+     "parameters": {},
+     "attributes": {
+      "NEXTPNR_BEL": "X11Y11/LUT4",
+      "BEL_STRENGTH": "00000000000000000000000000000110"
+     },
+     "port_directions": {
+      "I0": "input",
+      "F": "output"
+     },
+     "connections": {
+      "I0": [
+       44
+      ],
+      "F": [
+       45
+      ]
+     }
+    },
+    "ring4_toggle_lut": {
+     "hide_name": 0,
+     "type": "LUT1",
+     "parameters": {
+      "INIT": "00000000000000000000000000000001"
+     },
+     "attributes": {
+      "NEXTPNR_BEL": "X12Y11/LUT0",
+      "BEL_STRENGTH": "00000000000000000000000000000101"
+     },
+     "port_directions": {
+      "I0": "input",
+      "F": "output"
+     },
+     "connections": {
+      "I0": [
+       46
+      ],
+      "F": [
+       47
+      ]
+     }
+    },
+    "ring4_toggle": {
+     "hide_name": 0,
+     "type": "DFF",
+     "parameters": {},
+     "attributes": {
+      "NEXTPNR_BEL": "X12Y11/DFF0",
+      "BEL_STRENGTH": "00000000000000000000000000000110"
+     },
+     "port_directions": {
+      "CLK": "input",
+      "D": "input",
+      "Q": "output"
+     },
+     "connections": {
+      "CLK": [
+       45
+      ],
+      "D": [
+       47
+      ],
+      "Q": [
+       46
+      ]
+     }
+    },
+    "ring4_sync_lut": {
+     "hide_name": 0,
+     "type": "LUT1",
+     "parameters": {},
+     "attributes": {
+      "NEXTPNR_BEL": "X12Y11/LUT1",
+      "BEL_STRENGTH": "00000000000000000000000000000101"
+     },
+     "port_directions": {
+      "I0": "input",
+      "F": "output"
+     },
+     "connections": {
+      "I0": [
+       46
+      ],
+      "F": [
+       49
+      ]
+     }
+    },
+    "ring4_sync": {
+     "hide_name": 0,
+     "type": "DFF",
+     "parameters": {},
+     "attributes": {
+      "NEXTPNR_BEL": "X12Y11/DFF1",
+      "BEL_STRENGTH": "00000000000000000000000000000110"
+     },
+     "port_directions": {
+      "CLK": "input",
+      "D": "input",
+      "Q": "output"
+     },
+     "connections": {
+      "CLK": [
+       11
+      ],
+      "D": [
+       49
+      ],
+      "Q": [
+       48
+      ]
+     }
+    },
+    "join12_lut": {
+     "hide_name": 0,
+     "type": "LUT2",
+     "parameters": {},
+     "attributes": {
+      "NEXTPNR_BEL": "X6Y2/LUT0",
+      "BEL_STRENGTH": "00000000000000000000000000000001"
+     },
+     "port_directions": {
+      "I0": "input",
+      "I1": "input",
+      "F": "output"
+     },
+     "connections": {
+      "I0": [
+       21
+      ],
+      "I1": [
+       30
+      ],
+      "F": [
+       50
+      ]
+     }
+    },
+    "join12": {
+     "hide_name": 0,
+     "type": "DFF",
+     "parameters": {},
+     "attributes": {
+      "NEXTPNR_BEL": "X6Y2/DFF0",
+      "BEL_STRENGTH": "00000000000000000000000000000001"
+     },
+     "port_directions": {
+      "CLK": "input",
+      "D": "input",
+      "Q": "output"
+     },
+     "connections": {
+      "CLK": [
+       11
+      ],
+      "D": [
+       50
+      ],
+      "Q": [
+       51
+      ]
+     }
+    },
+    "join13_lut": {
+     "hide_name": 0,
+     "type": "LUT2",
+     "parameters": {},
+     "attributes": {
+      "NEXTPNR_BEL": "X2Y6/LUT0",
+      "BEL_STRENGTH": "00000000000000000000000000000001"
+     },
+     "port_directions": {
+      "I0": "input",
+      "I1": "input",
+      "F": "output"
+     },
+     "connections": {
+      "I0": [
+       21
+      ],
+      "I1": [
+       39
+      ],
+      "F": [
+       52
+      ]
+     }
+    },
+    "join13": {
+     "hide_name": 0,
+     "type": "DFF",
+     "parameters": {},
+     "attributes": {
+      "NEXTPNR_BEL": "X2Y6/DFF0",
+      "BEL_STRENGTH": "00000000000000000000000000000001"
+     },
+     "port_directions": {
+      "CLK": "input",
+      "D": "input",
+      "Q": "output"
+     },
+     "connections": {
+      "CLK": [
+       11
+      ],
+      "D": [
+       52
+      ],
+      "Q": [
+       53
+      ]
+     }
+    },
+    "join14_lut": {
+     "hide_name": 0,
+     "type": "LUT2",
+     "parameters": {},
+     "attributes": {
+      "NEXTPNR_BEL": "X6Y6/LUT0",
+      "BEL_STRENGTH": "00000000000000000000000000000001"
+     },
+     "port_directions": {
+      "I0": "input",
+      "I1": "input",
+      "F": "output"
+     },
+     "connections": {
+      "I0": [
+       21
+      ],
+      "I1": [
+       48
+      ],
+      "F": [
+       54
+      ]
+     }
+    },
+    "join14": {
+     "hide_name": 0,
+     "type": "DFF",
+     "parameters": {},
+     "attributes": {
+      "NEXTPNR_BEL": "X6Y6/DFF0",
+      "BEL_STRENGTH": "00000000000000000000000000000001"
+     },
+     "port_directions": {
+      "CLK": "input",
+      "D": "input",
+      "Q": "output"
+     },
+     "connections": {
+      "CLK": [
+       11
+      ],
+      "D": [
+       54
+      ],
+      "Q": [
+       55
+      ]
+     }
+    },
+    "join23_lut": {
+     "hide_name": 0,
+     "type": "LUT2",
+     "parameters": {},
+     "attributes": {
+      "NEXTPNR_BEL": "X7Y7/LUT0",
+      "BEL_STRENGTH": "00000000000000000000000000000001"
+     },
+     "port_directions": {
+      "I0": "input",
+      "I1": "input",
+      "F": "output"
+     },
+     "connections": {
+      "I0": [
+       30
+      ],
+      "I1": [
+       39
+      ],
+      "F": [
+       56
+      ]
+     }
+    },
+    "join23": {
+     "hide_name": 0,
+     "type": "DFF",
+     "parameters": {},
+     "attributes": {
+      "NEXTPNR_BEL": "X7Y7/DFF0",
+      "BEL_STRENGTH": "00000000000000000000000000000001"
+     },
+     "port_directions": {
+      "CLK": "input",
+      "D": "input",
+      "Q": "output"
+     },
+     "connections": {
+      "CLK": [
+       11
+      ],
+      "D": [
+       56
+      ],
+      "Q": [
+       57
+      ]
+     }
+    },
+    "join24_lut": {
+     "hide_name": 0,
+     "type": "LUT2",
+     "parameters": {},
+     "attributes": {
+      "NEXTPNR_BEL": "X11Y6/LUT0",
+      "BEL_STRENGTH": "00000000000000000000000000000001"
+     },
+     "port_directions": {
+      "I0": "input",
+      "I1": "input",
+      "F": "output"
+     },
+     "connections": {
+      "I0": [
+       30
+      ],
+      "I1": [
+       48
+      ],
+      "F": [
+       58
+      ]
+     }
+    },
+    "join24": {
+     "hide_name": 0,
+     "type": "DFF",
+     "parameters": {},
+     "attributes": {
+      "NEXTPNR_BEL": "X11Y6/DFF0",
+      "BEL_STRENGTH": "00000000000000000000000000000001"
+     },
+     "port_directions": {
+      "CLK": "input",
+      "D": "input",
+      "Q": "output"
+     },
+     "connections": {
+      "CLK": [
+       11
+      ],
+      "D": [
+       58
+      ],
+      "Q": [
+       59
+      ]
+     }
+    },
+    "join34_lut": {
+     "hide_name": 0,
+     "type": "LUT2",
+     "parameters": {},
+     "attributes": {
+      "NEXTPNR_BEL": "X6Y11/LUT0",
+      "BEL_STRENGTH": "00000000000000000000000000000001"
+     },
+     "port_directions": {
+      "I0": "input",
+      "I1": "input",
+      "F": "output"
+     },
+     "connections": {
+      "I0": [
+       39
+      ],
+      "I1": [
+       48
+      ],
+      "F": [
+       60
+      ]
+     }
+    },
+    "join34": {
+     "hide_name": 0,
+     "type": "DFF",
+     "parameters": {},
+     "attributes": {
+      "NEXTPNR_BEL": "X6Y11/DFF0",
+      "BEL_STRENGTH": "00000000000000000000000000000001"
+     },
+     "port_directions": {
+      "CLK": "input",
+      "D": "input",
+      "Q": "output"
+     },
+     "connections": {
+      "CLK": [
+       11
+      ],
+      "D": [
+       60
+      ],
+      "Q": [
+       61
+      ]
+     }
+    },
+    "whole_lut": {
+     "hide_name": 0,
+     "type": "LUT4",
+     "parameters": {},
+     "attributes": {
+      "NEXTPNR_BEL": "X7Y8/LUT0",
+      "BEL_STRENGTH": "00000000000000000000000000000001"
+     },
+     "port_directions": {
+      "I0": "input",
+      "I1": "input",
+      "I2": "input",
+      "I3": "input",
+      "F": "output"
+     },
+     "connections": {
+      "I0": [
+       51
+      ],
+      "I1": [
+       53
+      ],
+      "I2": [
+       57
+      ],
+      "I3": [
+       61
+      ],
+      "F": [
+       62
+      ]
+     }
+    },
+    "whole": {
+     "hide_name": 0,
+     "type": "DFF",
+     "parameters": {},
+     "attributes": {
+      "NEXTPNR_BEL": "X7Y8/DFF0",
+      "BEL_STRENGTH": "00000000000000000000000000000001"
+     },
+     "port_directions": {
+      "CLK": "input",
+      "D": "input",
+      "Q": "output"
+     },
+     "connections": {
+      "CLK": [
+       11
+      ],
+      "D": [
+       62
+      ],
+      "Q": [
+       63
+      ]
+     }
+    }
+   },
+   "netnames": {
+    "clk": {
+     "bits": [
+      11
+     ]
+    }
+   }
+  }
+ }
+}

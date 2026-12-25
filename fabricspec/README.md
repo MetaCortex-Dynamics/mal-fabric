@@ -49,6 +49,10 @@ Run `node ../examples/agent-walk/demo.cjs` from this folder for the separate
 SDK example that traces what remains pending when one triangular face is missing.
 
 
+## Incidence model of a placed netlist
+
+Open [incidence/viewer/index.html](incidence/viewer/index.html) to view a placed FPGA netlist in 3D, match it to a regular solid by incidence, and check what a proposed cell move breaks. Run `node incidence/cli.cjs viewer` on your own nextpnr `physical.json`. See [the incidence guide](incidence/README.md). It is read-only and separate from the SDK operations above.
+
 ## Interrupted receiving and receiving chains
 
 Open [Interrupted receiving](Studio/interrupted-receiving/index.html) to pause an encounter, resume it out of order and inspect which claim actually participated. Open [Receiving chain](Studio/receiving-chain/index.html) to compare delivery order, withdrawals, repeated delivery and reentrant posting. Both examples are available from Studio. They can also run offline individually.
