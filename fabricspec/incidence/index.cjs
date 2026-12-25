@@ -82,27 +82,30 @@ function reach(model,seeds,{pins='D',clockNet=null,throughMemory=false}={}){
 }
 
 // First meeting of source groups. groups: array of arrays of seed cell names (one array per source,
-// e.g. the cells of one oscillator). Propagates group membership through data, enable and clock pins
-// (excluding the nets in excludeNets, e.g. a global clock) and records, for every pair and triple of
-// groups, the earliest capture at which some cell carries all of them.
+// e.g. the cells of one oscillator). Each group's distance to every cell is its fewest captures along data,
+// enable and clock pins (excluding the nets in excludeNets, e.g. a global clock): passing a cell costs 0,
+// entering a register costs 1. A cell carries a group at tick t when that distance is at most t. For every
+// pair and triple of groups: first := earliest tick some cell carries all of them; exact := earliest tick some
+// cell carries exactly them. The reading depends on the netlist alone, not on any traversal order.
 function meetings(model,groups,{excludeNets=[],maxTicks=32}={}){
  if(groups.length>30)throw Error('at most 30 groups')
- const {top,idx}=model._net,cells=model.cells.name.map(n=>top.cells[n]),N=cells.length,ex=new Set(excludeNets)
+ const {top,idx}=model._net,names=model.cells.name,cells=names.map(n=>top.cells[n]),N=cells.length,ex=new Set(excludeNets)
  const loads=new Map
  for(let i=0;i<N;i++){const c=cells[i],ff=/^DFF/.test(c.type);for(const [p,b] of Object.entries(c.connections)){if(c.port_directions[p]!=='input')continue;if(ff&&!['D','CE','CLK'].includes(p))continue;for(const v of b)if(typeof v==='number'&&!ex.has(v)){if(!loads.has(v))loads.set(v,[]);loads.get(v).push(i)}}}
- const mask=new Array(N).fill(0);let frontier=[]
- groups.forEach((g,k)=>g.forEach(n=>{const i=typeof n==='number'?n:idx.get(n);if(i==null)throw Error('unknown cell '+n);mask[i]|=1<<k;frontier.push(i)}))
- const first=new Map
- for(let tick=0;tick<maxTicks&&frontier.length;tick++){const q=[...frontier],next=new Set
-  while(q.length){const u=q.pop();for(const [p,b] of Object.entries(cells[u].connections)){if(cells[u].port_directions[p]!=='output')continue
-   for(const v of b)for(const j of loads.get(v)||[]){const nm=mask[j]|mask[u];if(nm===mask[j])continue;mask[j]=nm;const at=tick+(isReg(cells[j].type)?1:0)
-    if(!first.has(nm)||first.get(nm).tick>at)first.set(nm,{tick:at,cell:model.cells.name[j]});isReg(cells[j].type)?next.add(j):q.push(j)}}}
-  frontier=[...next]}
- const pc=v=>{let n=0;for(;v;v>>>=1)n+=v&1;return n},G=groups.length
- const earliest=(want)=>{let best=null;for(const [m,v] of first)if((m&want)===want&&(!best||v.tick<best.tick||(v.tick===best.tick&&pc(m)<best.size)))best={tick:v.tick,size:pc(m),cell:v.cell};return best}
+ const out=u=>{const r=new Set;for(const [p,b] of Object.entries(cells[u].connections)){if(cells[u].port_directions[p]!=='output')continue;for(const v of b)for(const j of loads.get(v)||[])r.add(j)}return r}
+ const dist=groups.map(g=>{const d=new Map,dq=[];for(const n of g){const i=typeof n==='number'?n:idx.get(n);if(i==null)throw Error('unknown cell '+n);d.set(i,0);dq.push(i)}
+  while(dq.length){const u=dq.shift();for(const j of out(u)){const w=d.get(u)+(isReg(cells[j].type)?1:0);if(w>maxTicks)continue;if(!d.has(j)||w<d.get(j)){d.set(j,w);isReg(cells[j].type)?dq.push(j):dq.unshift(j)}}}
+  return d})
+ const G=groups.length,key=a=>a.join('-'),first=new Map,exact=new Map
+ const better=(m,k,t,cell)=>{const o=m.get(k);if(!o||t<o.tick||(t===o.tick&&cell<o.cell))m.set(k,{tick:t,cell})}
+ const touched=new Set;for(const d of dist)for(const i of d.keys())touched.add(i)
+ for(const i of touched){const p=[];dist.forEach((d,k)=>{if(d.has(i))p.push([k+1,d.get(i)])});p.sort((x,y)=>x[1]-y[1]||x[0]-y[0]);const cell=names[i]
+  for(let x=0;x<p.length;x++)for(let y=x+1;y<p.length;y++){better(first,key([p[x][0],p[y][0]].sort((u,v)=>u-v)),p[y][1],cell)
+   if(G<=20)for(let z=y+1;z<p.length;z++)better(first,key([p[x][0],p[y][0],p[z][0]].sort((u,v)=>u-v)),p[z][1],cell)}
+  for(const k of [2,3])if(p.length>=k&&!(p.length>k&&p[k][1]===p[k-1][1]))better(exact,key(p.slice(0,k).map(q=>q[0]).sort((u,v)=>u-v)),p[k-1][1],cell)}
  const pairs=[],triples=[]
- for(let a=0;a<G;a++)for(let b=a+1;b<G;b++){const e=earliest((1<<a)|(1<<b));const exact=first.get((1<<a)|(1<<b));pairs.push({groups:[a+1,b+1],first:e,exactPairCell:exact||null})}
- if(G<=20)for(let a=0;a<G;a++)for(let b=a+1;b<G;b++)for(let c=b+1;c<G;c++){const m=(1<<a)|(1<<b)|(1<<c);triples.push({groups:[a+1,b+1,c+1],first:earliest(m),exactTripleCell:first.get(m)||null})}
+ for(let a=1;a<=G;a++)for(let b=a+1;b<=G;b++){const k=key([a,b]);pairs.push({groups:[a,b],first:first.get(k)||null,exactPairCell:exact.get(k)||null})}
+ if(G<=20)for(let a=1;a<=G;a++)for(let b=a+1;b<=G;b++)for(let c=b+1;c<=G;c++){const k=key([a,b,c]);triples.push({groups:[a,b,c],first:first.get(k)||null,exactTripleCell:exact.get(k)||null})}
  return {pairs,triples}
 }
 
