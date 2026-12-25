@@ -1,0 +1,403 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Incidence model</title>
+<meta name="claude:search" content="An interactive 3D model of an FPGA place-and-route result. The die is a grid of tiles with every placed LUT, flip-flop and carry cell as a small block, colored by whether a constraint fixed it or the placer chose it, and liftable into layers. A regular solid matched to the netlist incidence floats above the die with lines to the cells that realize its vertices and edges. Cells can be dragged to other tiles and the page lists the placement rules and wire spans each move breaks.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#d5dbe0,#16191c);--panel:light-dark(#e7ebee,#1e2226);--ink:light-dark(#0b0d0f,#eef1f3);--mute:light-dark(#4a5560,#9aa6b0);--line:light-dark(#b9c2ca,#30363c);--red:#e8251a;--anchor:#7fd1ff;--ride:#3f8fbf;--placer:#c9a227;--pin:#d9dee3}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 Inter,system-ui,sans-serif;overflow:hidden}
+#app{display:grid;grid-template-columns:330px minmax(0,1fr);height:100vh}
+aside{background:var(--panel);border-right:1px solid var(--line);overflow-y:auto;padding:14px 16px 40px}
+h1{font:700 30px/1.05 "Inter Tight",Inter,sans-serif;margin:0 0 4px}
+h2{font:600 15px/1.2 "Inter Tight",Inter,sans-serif;margin:18px 0 8px}
+p{margin:4px 0}
+.src{color:var(--mute);font-size:13px}
+.src code{font-size:12px}
+.figs{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:10px}
+.fig{padding:6px 8px;border-left:4px solid var(--c);background:light-dark(#fff,#16191c)}
+.fig b{display:block;font:700 22px/1.1 "Inter Tight",Inter,sans-serif}
+.fig span{font-size:13px;color:var(--mute)}
+.seg{display:flex;flex-wrap:wrap;gap:4px}
+button,select,input[type=text]{font:inherit;font-size:14px;color:var(--ink);background:light-dark(#fff,#262b30);border:1px solid var(--line);border-radius:4px;min-height:36px;padding:4px 10px;cursor:pointer}
+input[type=text]{width:100%;font-size:16px;cursor:text}
+button[aria-pressed=true]{background:var(--ink);color:var(--panel);border-color:var(--ink)}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--red);outline-offset:1px}
+button.warn[aria-pressed=true]{background:var(--red);border-color:var(--red);color:#fff}
+label.chk{display:flex;gap:8px;align-items:center;font-size:14px;min-height:30px;cursor:pointer}
+input[type=range]{width:100%}
+.row{display:flex;gap:6px;align-items:center;margin:6px 0}
+#chart{display:grid;grid-template-columns:auto repeat(7,minmax(0,1fr));gap:2px;font-size:11px}
+#chart div{padding:2px 3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--mute)}
+#chart .ch{writing-mode:vertical-rl;transform:rotate(180deg);height:64px;padding:2px 0;justify-self:center}
+#chart button{min-height:18px;padding:0;border-radius:2px;font-size:10px;border:0}
+#stage{position:relative;overflow:hidden}
+#stage canvas{display:block;width:100%;height:100%;touch-action:none}
+#hud{position:absolute;left:12px;bottom:12px;right:12px;display:flex;gap:10px;align-items:flex-end;pointer-events:none;flex-wrap:wrap}
+#info,#breaks{pointer-events:auto;background:color-mix(in srgb,var(--panel) 92%,transparent);border:1px solid var(--line);padding:10px 12px;max-width:430px;max-height:42vh;overflow:auto;font-size:13px}
+#info:empty,#breaks:empty{display:none}
+#breaks{border-color:var(--red)}
+#breaks h3,#info h3{font:600 14px/1.2 "Inter Tight",Inter,sans-serif;margin:0 0 6px}
+#breaks li{margin:2px 0}
+.bad{color:var(--red);font-weight:600}
+#load{position:absolute;inset:0;display:grid;place-items:center;font:600 18px "Inter Tight",Inter,sans-serif;color:var(--mute);pointer-events:none}
+#tip{position:absolute;pointer-events:none;background:#0b0d0f;color:#eef1f3;font-size:12px;padding:3px 6px;border-radius:3px;display:none;white-space:nowrap}
+#mode{position:absolute;top:10px;right:12px;font-size:13px;color:var(--mute);text-align:right}
+kbd{font:12px Inter;border:1px solid var(--line);border-radius:3px;padding:0 4px}
+@media(max-width:900px){#app{grid-template-columns:1fr;grid-template-rows:58vh auto;height:auto}body{overflow:auto}aside{order:2;border-right:0;border-top:1px solid var(--line)}#stage{order:1;height:58vh}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div id="app">
+<aside>
+<h1>Incidence model</h1>
+<p class="src" id="src">Loading placement…</p>
+<div class="figs" id="figs"></div>
+
+<h2>Color by</h2>
+<div class="seg" id="colorBy">
+<button data-v="status" aria-pressed="true">Who placed it</button><button data-v="tier">Tier</button><button data-v="corridor">Pair</button><button data-v="span">Wire span</button><button data-v="type">Cell type</button><button data-v="reach">Reach</button>
+</div>
+
+<h2>Explode</h2>
+<div class="seg" id="explodeBy">
+<button data-v="tier" aria-pressed="true">Tier (3·6·9)</button><button data-v="status">Derived up</button><button data-v="reach">Reach</button><button data-v="flat">Flat</button>
+</div>
+<div class="row"><input type="range" id="explode" min="0" max="1" step="0.01" value="0.55" aria-label="Explode amount"></div>
+<div class="row"><button id="unfold">Unfold D → R → C</button></div>
+
+<h2>Layers</h2>
+<label class="chk"><input type="checkbox" id="lyPlacer" checked> Placer-chosen cells</label>
+<label class="chk"><input type="checkbox" id="lyAnchor" checked> User constraints and their packed pairs</label>
+<label class="chk"><input type="checkbox" id="lyGeo" checked> Matched solid (groups and their pairs)</label>
+<label class="chk"><input type="checkbox" id="lyLinks" checked> Geometry → die links</label>
+<label class="chk"><input type="checkbox" id="lyBands"> Column bands (when the file has them)</label>
+<label class="chk"><input type="checkbox" id="lyLong"> Incidences longer than <b id="longV">14</b> tiles</label>
+<div class="row"><input type="range" id="longT" min="4" max="40" step="1" value="14" aria-label="Long incidence threshold"></div>
+
+<h2>Find</h2>
+<input type="text" id="find" placeholder="Cell name, e.g. join12" autocomplete="off">
+
+<div id="chartBox" hidden><h2>Chart</h2>
+<p class="src">Click a cell to light the die cells that realize it.</p>
+<div id="chart"></div></div>
+
+<h2>Move</h2>
+<p class="src">Turn on, then drag a selected cell, or use arrow keys. Nothing here re-runs synthesis or touches the board.</p>
+<div class="seg">
+<button id="moveMode" class="warn" aria-pressed="false">Move mode</button><button id="undo">Undo</button><button id="reset">Reset all</button><button id="copy">Copy moves</button>
+</div>
+<p class="src" id="moveCount"></p>
+
+<h2>Data</h2>
+<p class="src">Load a file made by <code>node cli.cjs viewer</code> from your own placed netlist.</p>
+<input type="file" id="file" accept=".json,application/json">
+</aside>
+<main id="stage">
+<div id="load">Loading placement…</div>
+<div id="mode"></div>
+<div id="tip"></div>
+<div id="hud"><div id="info"></div><div id="breaks"></div></div>
+</main>
+</div>
+<script src="vendor/three.min.js"></script>
+<script src="vendor/OrbitControls.js"></script>
+<script>
+{
+const $=s=>document.querySelector(s), esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))
+const stage=$('#stage')
+const renderer=new THREE.WebGLRenderer({antialias:true})
+renderer.setPixelRatio(Math.min(devicePixelRatio,2))
+stage.prepend(renderer.domElement)
+const scene=new THREE.Scene()
+scene.background=new THREE.Color('#16191c')
+const camera=new THREE.PerspectiveCamera(45,1,0.1,2000)
+camera.position.set(0,70,72)
+const controls=new THREE.OrbitControls(camera,renderer.domElement)
+controls.target.set(0,14,0);controls.enableDamping=true
+scene.add(new THREE.HemisphereLight(0xffffff,0x334455,0.9))
+const sun=new THREE.DirectionalLight(0xffffff,0.6);sun.position.set(30,80,20);scene.add(sun)
+function resize(){const w=stage.clientWidth,h=stage.clientHeight;renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix()}
+const ro=new ResizeObserver(resize);ro.observe(stage)
+
+// ---------- state ----------
+let D,N,T,X,Y,Z,X0,Y0,Z0,S,TIER,ROLE,DD,CTL,status,adjS,adjE,laneOf,portOf,W=56,H=55
+let mesh,ground,gridLines,bands,geo,links,selLines,longLines
+const sel=new Set(); let colorBy='status',explodeBy='tier',explode=0.55,phase=null,moveMode=false
+const moves=[]; const undoStack=[]
+const occ=new Map()
+const STATUS=['','placer','pin','ride','anchor']
+const STC={placer:'#c9a227',pin:'#d9dee3',ride:'#3f8fbf',anchor:'#7fd1ff'}
+const TIERC=['#4a5058','#4fa3ff','#3ccf91','#ffb547']
+const TYPEC=['#8fb3d9','#e0e6ea','#d98f5c','#b07fd9','#d9dee3','#e8251a','#666']
+
+// ---------- load ----------
+async function fetchJSON(url){const r=await fetch(url);const rd=r.body.getReader();let got=0,parts=[]
+ for(;;){const {done,value}=await rd.read();if(done)break;parts.push(value);got+=value.length;$('#load').textContent='Loading placement… '+(got/1e6).toFixed(1)+' MB'}
+ return JSON.parse(await new Blob(parts).text())}
+fetchJSON('../example/viewer.json').then(init).catch(e=>{$('#load').textContent='Open a file below (browsers block local fetch for some pages): '+e.message})
+$('#file').addEventListener('change',async e=>{const f=e.target.files[0];if(!f)return;$('#load').style.display='grid';try{init(JSON.parse(await f.text()))}catch(err){$('#load').textContent='Not a viewer file: '+err.message}})
+
+function init(d){
+ D=d;const c=d.cells;N=c.name.length
+ T=Int8Array.from(c.t);X0=Int16Array.from(c.x);Y0=Int16Array.from(c.y);Z0=Int8Array.from(c.z);S=Int8Array.from(c.s)
+ TIER=Int8Array.from(c.tier);ROLE=Int32Array.from(c.role);DD=Int32Array.from(c.dD);CTL=Int32Array.from(c.ctl)
+ X=Int16Array.from(X0);Y=Int16Array.from(Y0);Z=Int8Array.from(Z0)
+ W=Math.max(...X0)+1;H=Math.max(...Y0)+1
+ {const M=Math.max(W,H);R=M/6;geoCenter.set(0,M*.72,-H*.1);camera.position.set(0,M*1.25,M*1.3);controls.target.set(0,M*.25,0)}
+ // adjacency (CSR, both directions)
+ const deg=new Int32Array(N+1),E=d.edges
+ for(let k=0;k<E.length;k+=2){deg[E[k]+1]++;deg[E[k+1]+1]++}
+ for(let i=0;i<N;i++)deg[i+1]+=deg[i]
+ adjS=deg;adjE=new Int32Array(deg[N]);const fill=deg.slice(0,N)
+ for(let k=0;k<E.length;k+=2){const a=E[k],b=E[k+1];adjE[fill[a]++]=b;adjE[fill[b]++]=a}
+ // who placed it
+ status=new Int8Array(N)
+ const lutRide=new Int32Array(N).fill(-1)
+ for(let i=0;i<N;i++)if(T[i]===1&&DD[i]>=0&&T[DD[i]]===0&&X0[DD[i]]===X0[i]&&Y0[DD[i]]===Y0[i]&&Z0[DD[i]]===Z0[i])lutRide[DD[i]]=i
+ for(let i=0;i<N;i++){status[i]=S[i]>=6?4:(T[i]===4||T[i]===6)&&S[i]>=5?2:1}
+ for(let i=0;i<N;i++)if(S[i]===5&&lutRide[i]>=0)status[i]=status[lutRide[i]]===4?3:1
+ D.lutRide=lutRide
+ laneOf=new Int16Array(N).fill(-1);portOf=new Int16Array(N).fill(-1)
+ ;(d.lanes||[]).forEach((l,k)=>{for(const i of l.parents.concat(l.sinks))if(i>=0&&laneOf[i]<0)laneOf[i]=k})
+ ;(d.ports||[]).forEach((p,k)=>{for(const i of p.cells)if(i>=0)portOf[i]=k})
+ occ.clear();for(let i=0;i<N;i++)occAdd(i)
+ moves.length=0;undoStack.length=0;sel.clear()
+ build();figures();chart();refresh();$('#load').style.display='none'
+ const m=d.meta||{}
+ $('#src').innerHTML='Source <code>'+esc(m.source||'?')+'</code>, sha256 <code>'+esc((m.sha256||'').slice(0,12))+'</code>. '+esc(N.toLocaleString())+' placed cells, '+esc((m.edges||0).toLocaleString())+' incidences'+(m.geometryCommit?', geometry at <code>'+esc(m.geometryCommit.slice(0,12))+'</code>':'')+'. Groups and pairs are numbered from 1.'
+}
+function figures(){
+ const n=[0,0,0,0,0];for(let i=0;i<N;i++)n[status[i]]++
+ const pct=v=>(100*v/N).toFixed(1)+'%'
+ const f=[['anchor','User constraints',n[4]],['ride','Packed with a constraint',n[3]],['placer','Placed by nextpnr',n[1]],['pin','Pin constraints and fixed',n[2]]]
+ $('#figs').innerHTML=f.map(([k,l,v])=>'<div class="fig" style="--c:'+STC[k]+'"><b>'+pct(v)+'</b><span>'+esc(l)+' · '+v.toLocaleString()+'</span></div>').join('')
+}
+
+// ---------- occupancy and slots ----------
+const kind=i=>T[i]===2?0:T[i]
+const key=(x,y,k,z)=>x+','+y+','+k+','+z
+function occAdd(i){const k=key(X[i],Y[i],kind(i),Z[i]);const a=occ.get(k);a?a.push(i):occ.set(k,[i])}
+function occDel(i){const k=key(X[i],Y[i],kind(i),Z[i]);const a=occ.get(k);if(!a)return;const j=a.indexOf(i);if(j>=0)a.splice(j,1);if(!a.length)occ.delete(k)}
+const at=(x,y,k,z)=>occ.get(key(x,y,k,z))||[]
+
+// ---------- geometry of the die ----------
+const SZ=[[.18,.1,.11],[.18,.14,.11],[.18,.17,.11],[.85,.3,.85],[.5,.2,.5],[.6,.4,.6],[.3,.1,.3]]
+function local(i){const t=T[i],z=Z[i];if(t===0||t===2)return[-.36+(z>>1)*.24,-.3+(z&1)*.14];if(t===1)return[-.36+(z>>1)*.24,.08+(z&1)*.14];return[0,0]}
+function level(i){
+ if(explodeBy==='tier'){const t=TIER[i]||(status[i]===3&&D.lutRide[i]>=0?TIER[D.lutRide[i]]:0);if(!t)return 0;const f=phase==null?1:Math.min(1,Math.max(0,phase-(t-1)));return 3*t*f}
+ if(explodeBy==='status')return status[i]>=3?9:0
+ if(explodeBy==='reach'){const t=D.reach?D.reach.tick[i]:-1;return t<0?0:t}
+ return 0}
+function pos(i,out){const [u,v]=local(i);out.set(X[i]-W/2+u,SZ[T[i]][1]/2+explode*level(i)*1.6,Y[i]-H/2+v);return out}
+const cx=x=>x-W/2, cz=y=>y-H/2
+
+function build(){
+ for(const o of [mesh,ground,gridLines,bands,geo,links,selLines,longLines])if(o){scene.remove(o)}
+ const box=new THREE.BoxGeometry(1,1,1)
+ mesh=new THREE.InstancedMesh(box,new THREE.MeshLambertMaterial(),N)
+ mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage)
+ mesh.instanceColor=new THREE.InstancedBufferAttribute(new Float32Array(N*3),3)
+ scene.add(mesh)
+ ground=new THREE.Mesh(new THREE.PlaneGeometry(W,H),new THREE.MeshBasicMaterial({color:'#20252a'}))
+ ground.rotation.x=-Math.PI/2;ground.position.set(-.5,-.01,-.5);scene.add(ground)
+ const gp=[];for(let x=0;x<=W;x++)gp.push(x-W/2-.5,0,-H/2-.5,x-W/2-.5,0,H/2-.5);for(let y=0;y<=H;y++)gp.push(-W/2-.5,0,y-H/2-.5,W/2-.5,0,y-H/2-.5)
+ gridLines=new THREE.LineSegments(new THREE.BufferGeometry().setAttribute('position',new THREE.Float32BufferAttribute(gp,3)),new THREE.LineBasicMaterial({color:'#2e353c'}));scene.add(gridLines)
+ bands=new THREE.Group()
+ if(D.bands)Object.entries(D.bands).forEach(([t,cols],k)=>{const m=new THREE.Mesh(new THREE.PlaneGeometry(cols.length,H),new THREE.MeshBasicMaterial({color:TIERC[k+1],transparent:true,opacity:.16,depthWrite:false}));m.rotation.x=-Math.PI/2;m.position.set(cx(cols[0])+cols.length/2-1,.005,-.5);bands.add(m)})
+ scene.add(bands)
+ selLines=lineObj('#ffffff');longLines=lineObj('#ff6f59',.5);links=lineObj('#7fd1ff',.5)
+ buildGeo()
+}
+function lineObj(color,op=1){const l=new THREE.LineSegments(new THREE.BufferGeometry(),new THREE.LineBasicMaterial({color,transparent:op<1,opacity:op,vertexColors:false}));l.frustumCulled=false;scene.add(l);return l}
+function setLines(l,arr){l.geometry.dispose();l.geometry=new THREE.BufferGeometry().setAttribute('position',new THREE.Float32BufferAttribute(arr,3))}
+
+// ---------- matched solid: groups = vertices, pairs = edges ----------
+let geoPorts=[],geoCorr=[],portSph,corrSph,geoCenter=new THREE.Vector3(0,40,-6),R=9
+function buildGeo(){
+ geo=new THREE.Group();scene.add(geo);geoPorts=[];geoCorr=[]
+ const L=D.lanes||[];if(!D.solid||!L.length)return
+ const n=D.solid.vertices.length
+ geoPorts=D.solid.vertices.map(v=>new THREE.Vector3(...v).multiplyScalar(R))
+ geoCorr=L.map(l=>geoPorts[l.i-1].clone().add(geoPorts[l.j-1]).multiplyScalar(.5))
+ const ep=[];L.forEach(l=>ep.push(...geoPorts[l.i-1].toArray(),...geoPorts[l.j-1].toArray()))
+ geo.add(new THREE.LineSegments(new THREE.BufferGeometry().setAttribute('position',new THREE.Float32BufferAttribute(ep,3)),new THREE.LineBasicMaterial({color:'#9aa6b0'})))
+ const sph=new THREE.SphereGeometry(1,16,12),m4=new THREE.Matrix4()
+ corrSph=new THREE.InstancedMesh(sph,new THREE.MeshLambertMaterial(),L.length);portSph=new THREE.InstancedMesh(sph,new THREE.MeshLambertMaterial(),n)
+ geoCorr.forEach((v,k)=>{corrSph.setMatrixAt(k,m4.compose(v,new THREE.Quaternion(),new THREE.Vector3(R*.042,R*.042,R*.042)));corrSph.setColorAt(k,L[k].sinks.length?new THREE.Color().setHSL(k/L.length,.7,.6):new THREE.Color('#e8251a'))})
+ geoPorts.forEach((v,k)=>{portSph.setMatrixAt(k,m4.compose(v,new THREE.Quaternion(),new THREE.Vector3(R*.066,R*.066,R*.066)));portSph.setColorAt(k,new THREE.Color('#4fa3ff'))})
+ geo.add(corrSph,portSph)
+ geoPorts.forEach((v,k)=>geo.add(label(((D.ports||[])[k]||{}).name||String(k+1),v.clone().multiplyScalar(1.18),'#cfe6ff')))
+ geo.position.copy(geoCenter)
+}
+function label(text,p,color,s=1){const c=document.createElement('canvas');c.width=256;c.height=64;const g=c.getContext('2d');g.font='600 40px Inter, sans-serif';g.fillStyle=color;g.textAlign='center';g.textBaseline='middle';g.fillText(text,128,32)
+ const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:new THREE.CanvasTexture(c),depthWrite:false,transparent:true}));sp.position.copy(p);sp.scale.set(R*.44*s,R*.11*s,1);sp.raycast=()=>{};return sp}
+
+// ---------- coloring ----------
+const col=new THREE.Color()
+function spanOf(i){let m=0;for(let k=adjS[i];k<adjS[i+1];k++){const j=adjE[k];m=Math.max(m,Math.abs(X[i]-X[j])+Math.abs(Y[i]-Y[j]))}return m}
+let bad=new Set()
+function colorOf(i){
+ if(bad.has(i))return col.set('#e8251a')
+ if(sel.has(i))return col.set('#ffffff')
+ const dim=sel.size>0
+ let c
+ if(colorBy==='status')c=STC[STATUS[status[i]]]
+ else if(colorBy==='tier'){const t=TIER[i]||(status[i]===3?TIER[D.lutRide[i]]:0);c=TIERC[t]}
+ else if(colorBy==='type')c=TYPEC[T[i]]
+ else if(colorBy==='corridor'){if(laneOf[i]>=0){col.setHSL(laneOf[i]/Math.max(1,(D.lanes||[]).length),.7,.6);return dim?col.multiplyScalar(.6):col}c=portOf[i]>=0?'#4fa3ff':'#33383e'}
+ else if(colorBy==='reach'){const t=D.reach?D.reach.tick[i]:-1;if(t<0)c='#33383e';else{col.setHSL(.6-.6*t/10,.75,t===0?.9:.55);return dim?col.multiplyScalar(.55):col}}
+ else{const s=spanOf(i);col.setHSL(.13-.13*Math.min(1,s/20),.85,.25+.35*Math.min(1,s/20));return col}
+ col.set(c);if(dim)col.multiplyScalar(.55);return col
+}
+const m4=new THREE.Matrix4(),q0=new THREE.Quaternion(),v3=new THREE.Vector3(),sc=new THREE.Vector3()
+function visible(i){const s=status[i];if(s===1&&!$('#lyPlacer').checked)return sel.has(i)||bad.has(i);if(s>=3&&!$('#lyAnchor').checked)return sel.has(i);return true}
+function refresh(){
+ if(!mesh)return
+ for(let i=0;i<N;i++){pos(i,v3);const z=SZ[T[i]];if(visible(i))sc.set(z[0],z[1],z[2]);else sc.set(0,0,0);if(sel.has(i)||bad.has(i))sc.multiplyScalar(1.35);mesh.setMatrixAt(i,m4.compose(v3,q0,sc));mesh.setColorAt(i,colorOf(i))}
+ mesh.instanceMatrix.needsUpdate=true;mesh.instanceColor.needsUpdate=true
+ geo.visible=$('#lyGeo').checked;bands.visible=$('#lyBands').checked
+ drawLinks();drawSel();drawLong()
+}
+function centroid(ids){const c=new THREE.Vector3(),v=new THREE.Vector3();let n=0;for(const i of ids)if(i>=0){c.add(pos(i,v));n++}return n?c.multiplyScalar(1/n):null}
+function drawLinks(){
+ const a=[];if($('#lyLinks').checked&&$('#lyGeo').checked&&geoCorr.length){
+  const L=D.lanes,P=D.ports||[],v=new THREE.Vector3(),one=selCorr!=null||selPort!=null
+  L.forEach((l,k)=>{if(one&&selCorr!==k)return;const g=geoCorr[k].clone().add(geoCenter);if(one){for(const i of l.parents.concat(l.sinks))if(i>=0)a.push(...g.toArray(),...pos(i,v).toArray())}else{const c=centroid(l.parents.concat(l.sinks));if(c)a.push(...g.toArray(),...c.toArray())}})
+  P.forEach((p,k)=>{if(one&&selPort!==k)return;const g=geoPorts[k].clone().add(geoCenter);if(one){for(const i of p.cells)if(i>=0)a.push(...g.toArray(),...pos(i,v).toArray())}else{const c=centroid(p.cells);if(c)a.push(...g.toArray(),...c.toArray())}})}
+ setLines(links,a)}
+function drawSel(){const a=[],v=new THREE.Vector3(),w=new THREE.Vector3();if(sel.size&&sel.size<=3000)for(const i of sel)for(let k=adjS[i];k<adjS[i+1];k++){const j=adjE[k];if(sel.has(j)&&j<i)continue;a.push(...pos(i,v).toArray(),...pos(j,w).toArray())};setLines(selLines,a)}
+function drawLong(){const a=[],v=new THREE.Vector3(),w=new THREE.Vector3(),t=+$('#longT').value;let n=0;if($('#lyLong').checked){const E=D.edges;for(let k=0;k<E.length;k+=2){const i=E[k],j=E[k+1];if(Math.abs(X[i]-X[j])+Math.abs(Y[i]-Y[j])>t){n++;a.push(...pos(i,v).toArray(),...pos(j,w).toArray())}}}setLines(longLines,a);$('#longV').textContent=t+(n?' ('+n.toLocaleString()+')':'')}
+
+// ---------- chart ----------
+function chart(){
+ const ch=D.chart;$('#chartBox').hidden=!ch;if(!ch)return
+ const rows=ch.groups.flat(),byId=Object.fromEntries(ch.cells.map(c=>[c.id,c]))
+ let h='<div></div>'+ch.columns.map(c=>'<div class="ch" title="'+esc(c)+'">'+esc(c)+'</div>').join('')
+ rows.forEach((r,ri)=>{const g=ch.groups.findIndex(a=>a.includes(r));h+='<div title="'+esc(r)+'">'+esc(r)+'</div>'+ch.columns.map(c=>{const x=byId[r+'.'+c];if(!x)return'<div></div>';const shade=x.tier===4?'#c8d0d6':x.tier===3?'#5a6570':TIERC[g+1];return'<button style="background:'+shade+'" data-id="'+esc(x.id)+'" title="'+esc(x.id+' · driver '+x.driver+(x.tier===3?' · rank-1 alias':x.tier===4?' · WHENCE meet':''))+'" aria-label="'+esc(x.id)+'"></button>'}).join('')})
+ $('#chart').innerHTML=h
+}
+$('#chart').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const c=D.chart.cells.find(c=>c.id===b.dataset.id);const role=c.tier===4?c.id:c.driver;selectRole(role,c.id+' realized by '+role)})
+function selectRole(role,why){const r=D.roles.indexOf(role);sel.clear();selCorr=selPort=null;if(r>=0)for(let i=0;i<N;i++)if(ROLE[i]===r)sel.add(i);selWhy=why;refresh();info()}
+
+// ---------- selection and info ----------
+let selCorr=null,selPort=null,selWhy=''
+function info(){
+ const el=$('#info')
+ if(!sel.size&&selCorr==null&&selPort==null){el.innerHTML='';return}
+ let h=''
+ if(selCorr!=null){const l=D.lanes[selCorr];h+='<h3>Pair '+l.i+'–'+l.j+'</h3><p>'+(l.sinks.length?'First cell reading exactly this pair: '+esc(D.cells.name[l.sinks[0]])+' at capture '+l.meet+'.':'No cell reads exactly this pair.')+'</p>'}
+ if(selPort!=null){h+='<h3>'+esc(D.ports[selPort].name||('group '+(selPort+1)))+'</h3><p>'+D.ports[selPort].cells.length+' source cells.</p>'}
+ if(sel.size===1){const i=[...sel][0],deg=adjS[i+1]-adjS[i]
+  h+='<h3>'+esc(D.cells.name[i])+'</h3><p>'+esc(D.types[T[i]])+' at X'+X[i]+'Y'+Y[i]+'/'+(T[i]===2?'ALU':D.types[T[i]])+Z[i]+(X[i]!==X0[i]||Y[i]!==Y0[i]||Z[i]!==Z0[i]?' <span class="bad">(moved from X'+X0[i]+'Y'+Y0[i]+')</span>':'')+'</p>'
+  h+='<p>'+({4:'User constraint (strength 6).',3:'Packed with a constrained flip-flop (its D-input LUT).',2:'Fixed by the pin constraints.',1:'Placed by nextpnr. No operand forces this site.'}[status[i]])+'</p>'
+  h+='<p>Role <b>'+esc(D.roles[ROLE[i]])+'</b>'+(TIER[i]?' · tier '+' DRC'[TIER[i]]:'')+(laneOf[i]>=0?' · pair '+D.lanes[laneOf[i]].i+'–'+D.lanes[laneOf[i]].j:'')+(portOf[i]>=0?' · '+(D.ports[portOf[i]].name||'group '+(portOf[i]+1)):'')+(D.reach&&D.reach.tick[i]>=0?' · reach '+D.reach.tick[i]+' captures':'')+'</p>'
+  h+='<p>'+deg+' incidences, longest '+spanOf(i)+' tiles.</p>'
+  h+='<div class="seg"><button data-a="role">Select its role ('+countRole(ROLE[i])+')</button>'+(laneOf[i]>=0?'<button data-a="lane">Pair '+D.lanes[laneOf[i]].i+'–'+D.lanes[laneOf[i]].j+'</button>':'')+'</div>'}
+ else if(sel.size>1)h+='<h3>'+sel.size.toLocaleString()+' cells selected</h3><p>'+esc(selWhy)+'</p>'
+ el.innerHTML=h
+}
+const countRole=r=>{let n=0;for(let i=0;i<N;i++)if(ROLE[i]===r)n++;return n}
+function laneSpan(k){const l=D.lanes[k],m=new Set(l.parents.concat(l.sinks));let s=0;for(const i of l.sinks)for(const j of l.parents)if(i>=0&&j>=0)s=Math.max(s,Math.abs(X[i]-X[j])+Math.abs(Y[i]-Y[j]));return s}
+$('#info').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const i=[...sel][0];if(b.dataset.a==='role')selectRole(D.roles[ROLE[i]],'Role '+D.roles[ROLE[i]]);else pickCorr(laneOf[i])})
+function pickCorr(k){sel.clear();selPort=null;selCorr=k;const l=D.lanes[k];for(const i of l.parents.concat(l.sinks))if(i>=0)sel.add(i);selWhy='';refresh();info()}
+function pickPort(k){sel.clear();selCorr=null;selPort=k;for(const i of D.ports[k].cells)if(i>=0)sel.add(i);refresh();info()}
+
+// ---------- picking ----------
+const ray=new THREE.Raycaster(),ndc=new THREE.Vector2(),plane=new THREE.Plane(new THREE.Vector3(0,1,0),0)
+function setNdc(e){const r=renderer.domElement.getBoundingClientRect();ndc.set((e.clientX-r.left)/r.width*2-1,-(e.clientY-r.top)/r.height*2+1);ray.setFromCamera(ndc,camera)}
+function hitCell(){const h=ray.intersectObject(mesh);return h.length?h[0].instanceId:null}
+function hitGeo(){if(!geo.visible||!corrSph)return null;const h=ray.intersectObjects([corrSph,portSph]);if(!h.length)return null;return{kind:h[0].object===corrSph?'c':'p',k:h[0].instanceId}}
+function tileAt(){const p=new THREE.Vector3();if(!ray.ray.intersectPlane(plane,p))return null;return[Math.round(p.x+W/2),Math.round(p.z+H/2)]}
+let down=null,drag=null
+renderer.domElement.addEventListener('pointerdown',e=>{setNdc(e);down={x:e.clientX,y:e.clientY};const i=hitCell()
+ if(moveMode&&i!=null){if(!sel.has(i)){sel.clear();sel.add(i);selCorr=selPort=null}const t=tileAt();drag={start:t,last:[0,0],snap:snapshot()};controls.enabled=false;renderer.domElement.setPointerCapture(e.pointerId)}})
+renderer.domElement.addEventListener('pointermove',e=>{setNdc(e)
+ if(drag){const t=tileAt();if(!t||!drag.start)return;const dx=t[0]-drag.start[0],dy=t[1]-drag.start[1];if(dx!==drag.last[0]||dy!==drag.last[1]){restore(drag.snap);shift(dx,dy);drag.last=[dx,dy];audit();refresh()}return}
+ const i=hitCell(),tip=$('#tip');if(i!=null){const r=stage.getBoundingClientRect();tip.style.display='block';tip.style.left=(e.clientX-r.left+12)+'px';tip.style.top=(e.clientY-r.top+12)+'px';tip.textContent=D.cells.name[i]+'  X'+X[i]+'Y'+Y[i]}else{const g=hitGeo();if(g){const r=stage.getBoundingClientRect();tip.style.display='block';tip.style.left=(e.clientX-r.left+12)+'px';tip.style.top=(e.clientY-r.top+12)+'px';tip.textContent=g.kind==='c'?'pair '+D.lanes[g.k].i+'–'+D.lanes[g.k].j:(D.ports[g.k].name||'group '+(g.k+1))}else tip.style.display='none'}})
+renderer.domElement.addEventListener('pointerup',e=>{
+ if(drag){controls.enabled=true;if(drag.last[0]||drag.last[1]){undoStack.push(drag.snap);log(drag.last)}drag=null;info();return}
+ if(!down||Math.hypot(e.clientX-down.x,e.clientY-down.y)>5)return
+ setNdc(e);const g=hitGeo();if(g){g.kind==='c'?pickCorr(g.k):pickPort(g.k);return}
+ const i=hitCell();if(i==null){sel.clear();selCorr=selPort=null}else if(e.shiftKey){sel.has(i)?sel.delete(i):sel.add(i)}else{sel.clear();selCorr=selPort=null;sel.add(i)}
+ selWhy='';refresh();info()})
+
+// ---------- moves ----------
+function unitOf(i){const u=[i];if(T[i]===1&&DD[i]>=0&&X[DD[i]]===X[i]&&Y[DD[i]]===Y[i]&&Z[DD[i]]===Z[i]&&T[DD[i]]===0)u.push(DD[i]);if(T[i]===0&&D.lutRide[i]>=0){const f=D.lutRide[i];if(X[f]===X[i]&&Y[f]===Y[i]&&Z[f]===Z[i])u.push(f)}return u}
+function snapshot(){const ids=new Set();for(const i of sel)for(const u of unitOf(i))ids.add(u);return[...ids].map(i=>[i,X[i],Y[i],Z[i]])}
+function restore(s){for(const [i]of s)occDel(i);for(const [i,x,y,z]of s){X[i]=x;Y[i]=y;Z[i]=z}for(const [i]of s)occAdd(i)}
+function shift(dx,dy){
+ const units=[],seen=new Set();for(const i of sel){if(seen.has(i))continue;const u=unitOf(i);u.forEach(j=>seen.add(j));units.push(u)}
+ for(const u of units)for(const j of u)occDel(j)
+ for(const u of units){const nx=Math.max(0,Math.min(W-1,X[u[0]]+dx)),ny=Math.max(0,Math.min(H-1,Y[u[0]]+dy))
+  // keep the slot if free; else the first slot free for every member of the unit
+  const free=z=>u.every(j=>at(nx,ny,kind(j),z).length===0)
+  let z=Z[u[0]];if(!free(z)){const max=T[u[0]]===1||u.length>1?6:8;for(let k=0;k<max;k++)if(free(k)){z=k;break}}
+  for(const j of u){X[j]=nx;Y[j]=ny;Z[j]=z;occAdd(j)}}
+}
+function log(d){moves.push(d);$('#moveCount').textContent=undoStack.length+' move'+(undoStack.length===1?'':'s')+' applied. '+movedCount()+' cells off their receipt site.'}
+const movedCount=()=>{let n=0;for(let i=0;i<N;i++)if(X[i]!==X0[i]||Y[i]!==Y0[i]||Z[i]!==Z0[i])n++;return n}
+document.addEventListener('keydown',e=>{if(e.target.tagName==='INPUT')return
+ if(e.key==='Escape'){sel.clear();selCorr=selPort=null;refresh();info();return}
+ if((e.ctrlKey||e.metaKey)&&e.key==='z'){e.preventDefault();undo();return}
+ if(e.key==='m'){toggleMove();return}
+ const d={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]}[e.key];if(!d||!moveMode||!sel.size)return;e.preventDefault()
+ const s=snapshot();shift(...d);undoStack.push(s);log(d);audit();refresh();info()})
+function undo(){const s=undoStack.pop();if(!s)return;restore(s);moves.pop();log2();audit();refresh();info()}
+function log2(){$('#moveCount').textContent=undoStack.length?undoStack.length+' moves applied. '+movedCount()+' cells off their receipt site.':''}
+function toggleMove(){moveMode=!moveMode;$('#moveMode').setAttribute('aria-pressed',moveMode);$('#mode').innerHTML=moveMode?'<span class="bad">Move mode</span>: drag a selected cell or use arrow keys · <kbd>Ctrl</kbd>+<kbd>Z</kbd> undo':'Click a cell, vertex or edge · <kbd>Shift</kbd>-click adds · <kbd>M</kbd> move mode'}
+$('#moveMode').onclick=toggleMove;$('#undo').onclick=undo
+$('#reset').onclick=()=>{for(let i=0;i<N;i++)occDel(i);X.set(X0);Y.set(Y0);Z.set(Z0);for(let i=0;i<N;i++)occAdd(i);undoStack.length=0;moves.length=0;bad.clear();$('#breaks').innerHTML='';log2();refresh();info()}
+$('#copy').onclick=async()=>{const out=[];for(let i=0;i<N;i++)if(X[i]!==X0[i]||Y[i]!==Y0[i]||Z[i]!==Z0[i]){const b=T[i]===2?'ALU':D.types[T[i]];out.push({cell:D.cells.name[i],from:'X'+X0[i]+'Y'+Y0[i]+'/'+b+Z0[i],to:'X'+X[i]+'Y'+Y[i]+'/'+b+Z[i]})}
+ const txt=JSON.stringify({source:D.meta,note:'Proposed site changes. Not placed, not routed.',moves:out},null,1)
+ try{await navigator.clipboard.writeText(txt);$('#copy').textContent='Copied '+out.length}catch{$('#copy').textContent='Copy blocked'}setTimeout(()=>$('#copy').textContent='Copy moves',2000)}
+
+// ---------- what a move breaks ----------
+function audit(){
+ bad=new Set();const items=[];const movedIds=[]
+ for(let i=0;i<N;i++)if(X[i]!==X0[i]||Y[i]!==Y0[i]||Z[i]!==Z0[i])movedIds.push(i)
+ const nm=i=>D.cells.name[i],site=i=>'X'+X[i]+'Y'+Y[i]
+ const touched=new Set(movedIds)
+ for(const i of movedIds){
+  const others=at(X[i],Y[i],kind(i),Z[i]).filter(j=>j!==i);if(others.length){items.push(['Site collision',nm(i)+' and '+nm(others[0])+' both at '+site(i)+'/'+(kind(i)===0?'LUT':D.types[T[i]])+Z[i]]);bad.add(i);others.forEach(j=>bad.add(j))}
+  if(T[i]===1){const l=at(X[i],Y[i],0,Z[i])[0];if(l!=null&&l!==DD[i]){items.push(['LUT/DFF pair split',nm(i)+' sits on DFF'+Z[i]+' at '+site(i)+' but LUT'+Z[i]+' holds '+nm(l)+', which does not drive it (the HCLK diagnostic kind)']);bad.add(i);bad.add(l)}
+   const p=at(X[i],Y[i],1,Z[i]^1)[0];if(p!=null&&CTL[p]!==CTL[i]){items.push(['Slice control set',nm(i)+' and '+nm(p)+' share a slice at '+site(i)+' with different clock, enable or reset']);bad.add(i);bad.add(p)}}
+  if(T[i]===0){const f=at(X[i],Y[i],1,Z[i])[0];if(f!=null&&DD[f]!==i){items.push(['LUT/DFF pair split',nm(i)+' on LUT'+Z[i]+' at '+site(i)+' under '+nm(f)+', which it does not drive']);bad.add(i);bad.add(f)}}
+  if(status[i]===4)items.push(['User constraint moved',nm(i)+': the netlist pins it at X'+X0[i]+'Y'+Y0[i]+'.'])
+  if(T[i]===2){for(let k=adjS[i];k<adjS[i+1];k++){const j=adjE[k];if(T[j]===2&&(X[j]-X0[j]!==X[i]-X0[i]||Y[j]-Y0[j]!==Y[i]-Y0[i])){items.push(['Carry chain split',nm(i)+' left its chain neighbour '+nm(j)]);bad.add(i);break}}}
+  if(T[i]>=3)items.push(['Hard block moved',nm(i)+' is a '+D.types[T[i]]+'; its sites are fixed by the device'])
+ }
+ // incidence spans
+ let grown=0,worst=[]
+ for(const i of movedIds)for(let k=adjS[i];k<adjS[i+1];k++){const j=adjE[k];if(touched.has(j)&&j<i)continue;const d0=Math.abs(X0[i]-X0[j])+Math.abs(Y0[i]-Y0[j]),d1=Math.abs(X[i]-X[j])+Math.abs(Y[i]-Y[j]);if(d1>d0){grown++;worst.push([d1-d0,d0,d1,i,j])}}
+ worst.sort((a,b)=>b[0]-a[0])
+ if(grown)items.push(['Incidences lengthened',grown+' wires got longer. Worst: '+worst.slice(0,4).map(([g,a,b,i,j])=>nm(i)+' → '+nm(j)+' '+a+'→'+b+' tiles').join('; ')])
+ const lanes=new Set(movedIds.map(i=>laneOf[i]).filter(k=>k>=0));for(const k of lanes){const s=laneSpan(k),l=D.lanes[k];if(l.span&&s>l.span)items.push(['Pair span over its bound','Pair '+l.i+'–'+l.j+' now spans '+s+' tiles; bound '+l.span])}
+ for(const m of D.meets||[]){if(!m.cells.some(i=>touched.has(i)))continue;items.push(['Meet moved',m.row+' meet register moved (measured max '+m.span+' tiles)'])}
+ const el=$('#breaks');if(!movedIds.length){el.innerHTML='';return}
+ el.innerHTML='<h3>'+(items.length?'What the moves break':'No rule broken')+' · '+movedIds.length+' cells moved</h3>'+(items.length?'<ul>'+items.slice(0,40).map(([k,v])=>'<li><b class="'+(/collision|split|control|Hard/.test(k)?'bad':'')+'">'+esc(k)+'.</b> '+esc(v)+'</li>').join('')+'</ul>':'<p>Sites legal, no wire grew.</p>')
+}
+
+// ---------- controls ----------
+function seg(id,fn){$(id).addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;for(const x of $(id).children)x.setAttribute('aria-pressed',x===b);fn(b.dataset.v);refresh()})}
+seg('#colorBy',v=>colorBy=v);seg('#explodeBy',v=>{explodeBy=v;phase=null})
+$('#explode').oninput=e=>{explode=+e.target.value;phase=null;refresh()}
+for(const id of['#lyPlacer','#lyAnchor','#lyGeo','#lyLinks','#lyBands','#lyLong'])$(id).onchange=refresh
+$('#longT').oninput=()=>drawLong()
+$('#unfold').onclick=()=>{if(matchMedia('(prefers-reduced-motion: reduce)').matches){phase=null;refresh();return}explodeBy='tier';for(const x of $('#explodeBy').children)x.setAttribute('aria-pressed',x.dataset.v==='tier');if(explode<.4){explode=.8;$('#explode').value=.8}const t0=performance.now();const step=t=>{phase=Math.min(3,(t-t0)/1100);refresh();if(phase<3)requestAnimationFrame(step);else phase=null};requestAnimationFrame(step)}
+$('#find').addEventListener('input',e=>{const q=e.target.value.trim().toLowerCase();sel.clear();selCorr=selPort=null;if(q.length>=2){const ns=D.cells.name;for(let i=0;i<N;i++)if(ns[i].toLowerCase().includes(q)||D.roles[ROLE[i]].toLowerCase()===q)sel.add(i)}selWhy='Matches for “'+q+'”';refresh();info()})
+toggleMove();toggleMove()
+
+function loop(){requestAnimationFrame(loop);controls.update();renderer.render(scene,camera)}
+resize();loop()
+}
+</script>
+</body>
+</html>
