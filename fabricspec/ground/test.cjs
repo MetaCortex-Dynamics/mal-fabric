@@ -13,6 +13,7 @@ a.equal(q.verdict, 'IF_THEN'); a.equal(q.source, 'SAME'); a.equal(q.claims.filte
 { const f = clone(frame); f.claims[2].page = 2; a.equal(g.verifyQuotes(f, { bytes, pages }).claims[2].verdict, 'NOT_SAME') }
 a.equal(g.verifyQuotes(frame, { bytes: Buffer.concat([bytes, Buffer.from(' ')]), pages }).verdict, 'NOT_SAME')
 a.equal(g.verifyQuotes(frame, { pages }).source, 'MAYBE')
+a.equal(g.verifyQuotes(frame, { pages }).verdict, 'MAYBE')
 
 // derived figures follow from the claims they name
 const d = g.checkDerived(frame)
@@ -32,6 +33,9 @@ a.equal(g.placeOnFrame(frame, [{ item: 'x', kind: 'unit' }]).verdict, 'MAYBE')
 const r = g.compareReadings(frame, run.readings)
 a.equal(r.readings[0].verdict, 'SAME'); a.equal(r.unread.length, 1); a.equal(r.unread[0].claim, 'clusters'); a.equal(r.verdict, 'MAYBE')
 a.equal(g.compareReadings(frame, run.readings.concat([{ claim: 'clusters', value: '3', from: 'device query' }])).verdict, 'IF_THEN')
+a.equal(g.compareReadings({ claims: [{ id: 'bus', value: '64-bit' }] }, [{ claim: 'bus', value: '64 bytes' }]).verdict, 'MAYBE')
+a.equal(g.compareReadings({ claims: [{ id: 'l2', value: '4096 KB' }] }, [{ claim: 'l2', value: '4096' }]).verdict, 'IF_THEN')
+a.equal(g.placeOnFrame({ sites: { S: ['unit', 'router'] } }, [{ item: 'a', site: 'S', kind: 'unit' }, { item: 'b', site: 'S', kind: 'router' }]).verdict, 'NOT_SAME')
 a.equal(g.compareReadings(frame, [{ claim: 'bus', value: '128', from: 'device query' }, { claim: 'clusters', value: 3 }]).verdict, 'NOT_SAME')
 
 console.log('IF_THEN · device grounding: quotes, derived figures, placement, readings (TOY-9)')

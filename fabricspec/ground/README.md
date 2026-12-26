@@ -12,7 +12,7 @@ The checks run in three steps. Each step reads only what the step before it fixe
 | D | `verifyQuotes(frame, {bytes, pages})` | the source | the words are on the named page | the words are not there, or the bytes are not the named source | the page is missing, or no bytes were given |
 | D | `checkDerived(frame)` | the claims | the figure follows | it does not | an operand is missing |
 | R | `placeOnFrame(frame, placements)` | the frame's sites | the site exists and holds that kind | no such site, wrong kind, or two items on one site | no site given |
-| C | `compareReadings(frame, readings)` | what the device reports | the device's value equals the claim | it differs | the device does not report it |
+| C | `compareReadings(frame, readings)` | what the device reports | the device's value equals the claim | it differs | the device does not report it, or the two carry different units |
 
 A whole check reads `IF_THEN` when every row is SAME, `NOT_SAME` when any row is, and `MAYBE` otherwise.
 A claim the device does not report is listed as MAYBE, so the gap is named and never filled.
