@@ -1,0 +1,128 @@
+{
+ "source": {
+  "title": "TOY-9 Device Description (made up for this example)",
+  "sha256": "54b89fb78ce1a5570da44920b169628e23768b6dd19ca5dd565389850dd31aa7",
+  "pages": 4
+ },
+ "claims": [
+  {
+   "id": "clusters",
+   "what": "Clusters",
+   "value": "3",
+   "page": 2,
+   "quote": "The TOY-9 device contains three clusters."
+  },
+  {
+   "id": "units.per.cluster",
+   "what": "Units per cluster",
+   "value": "3",
+   "page": 2,
+   "quote": "Each cluster includes three units and one router."
+  },
+  {
+   "id": "lanes.per.unit",
+   "what": "Lanes per unit",
+   "value": "4",
+   "page": 3,
+   "quote": "Each unit holds 4 lanes and 16 KB of local memory."
+  },
+  {
+   "id": "bus",
+   "what": "Memory interface",
+   "value": "64-bit",
+   "page": 3,
+   "quote": "The memory interface is 64-bit"
+  },
+  {
+   "id": "cache.per.channel",
+   "what": "Shared cache per 32-bit channel",
+   "value": "32 KB",
+   "page": 3,
+   "quote": "32 KB of shared cache per 32-bit channel"
+  }
+ ],
+ "derived": [
+  {
+   "id": "units",
+   "what": "Units",
+   "value": "9",
+   "op": "mul",
+   "of": [
+    "clusters",
+    "units.per.cluster"
+   ]
+  },
+  {
+   "id": "lanes",
+   "what": "Lanes",
+   "value": "36",
+   "op": "mul",
+   "of": [
+    "units",
+    "lanes.per.unit"
+   ]
+  },
+  {
+   "id": "channels",
+   "what": "32-bit channels",
+   "value": "2",
+   "op": "div",
+   "of": [
+    "bus",
+    32
+   ]
+  },
+  {
+   "id": "cache",
+   "what": "Shared cache",
+   "value": "64 KB",
+   "op": "mul",
+   "of": [
+    "channels",
+    "cache.per.channel"
+   ]
+  }
+ ],
+ "reportable": [
+  "clusters",
+  "bus"
+ ],
+ "sites": {
+  "C0/R": [
+   "router"
+  ],
+  "C0/U0": [
+   "unit"
+  ],
+  "C0/U1": [
+   "unit"
+  ],
+  "C0/U2": [
+   "unit"
+  ],
+  "C1/R": [
+   "router"
+  ],
+  "C1/U0": [
+   "unit"
+  ],
+  "C1/U1": [
+   "unit"
+  ],
+  "C1/U2": [
+   "unit"
+  ],
+  "C2/R": [
+   "router"
+  ],
+  "C2/U0": [
+   "unit"
+  ],
+  "C2/U1": [
+   "unit"
+  ],
+  "C2/U2": [
+   "unit"
+  ]
+ }
+}
