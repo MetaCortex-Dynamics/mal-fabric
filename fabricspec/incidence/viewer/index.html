@@ -5,8 +5,6 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Incidence model</title>
 <meta name="claude:search" content="An interactive 3D model of an FPGA place-and-route result. The die is a grid of tiles with every placed LUT, flip-flop and carry cell as a small block, colored by whether a constraint fixed it or the placer chose it, and liftable into layers. A regular solid matched to the netlist incidence floats above the die with lines to the cells that realize its vertices and edges. Cells can be dragged to other tiles and the page lists the placement rules and wire spans each move breaks.">
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#d5dbe0,#16191c);--panel:light-dark(#e7ebee,#1e2226);--ink:light-dark(#0b0d0f,#eef1f3);--mute:light-dark(#4a5560,#9aa6b0);--line:light-dark(#b9c2ca,#30363c);--red:#e8251a;--anchor:#7fd1ff;--ride:#3f8fbf;--placer:#c9a227;--pin:#d9dee3}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
@@ -15,14 +13,14 @@ html,body{height:100%}
 body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 Inter,system-ui,sans-serif;overflow:hidden}
 #app{display:grid;grid-template-columns:330px minmax(0,1fr);height:100vh}
 aside{background:var(--panel);border-right:1px solid var(--line);overflow-y:auto;padding:14px 16px 40px}
-h1{font:700 30px/1.05 "Inter Tight",Inter,sans-serif;margin:0 0 4px}
-h2{font:600 15px/1.2 "Inter Tight",Inter,sans-serif;margin:18px 0 8px}
+h1{font:700 30px/1.05 "Inter Tight",Inter,system-ui,sans-serif;margin:0 0 4px}
+h2{font:600 15px/1.2 "Inter Tight",Inter,system-ui,sans-serif;margin:18px 0 8px}
 p{margin:4px 0}
 .src{color:var(--mute);font-size:13px}
 .src code{font-size:12px}
 .figs{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:10px}
 .fig{padding:6px 8px;border-left:4px solid var(--c);background:light-dark(#fff,#16191c)}
-.fig b{display:block;font:700 22px/1.1 "Inter Tight",Inter,sans-serif}
+.fig b{display:block;font:700 22px/1.1 "Inter Tight",Inter,system-ui,sans-serif}
 .fig span{font-size:13px;color:var(--mute)}
 .seg{display:flex;flex-wrap:wrap;gap:4px}
 button,select,input[type=text]{font:inherit;font-size:14px;color:var(--ink);background:light-dark(#fff,#262b30);border:1px solid var(--line);border-radius:4px;min-height:36px;padding:4px 10px;cursor:pointer}
@@ -43,10 +41,10 @@ input[type=range]{width:100%}
 #info,#breaks{pointer-events:auto;background:color-mix(in srgb,var(--panel) 92%,transparent);border:1px solid var(--line);padding:10px 12px;max-width:430px;max-height:42vh;overflow:auto;font-size:13px}
 #info:empty,#breaks:empty{display:none}
 #breaks{border-color:var(--red)}
-#breaks h3,#info h3{font:600 14px/1.2 "Inter Tight",Inter,sans-serif;margin:0 0 6px}
+#breaks h3,#info h3{font:600 14px/1.2 "Inter Tight",Inter,system-ui,sans-serif;margin:0 0 6px}
 #breaks li{margin:2px 0}
 .bad{color:var(--red);font-weight:600}
-#load{position:absolute;inset:0;display:grid;place-items:center;font:600 18px "Inter Tight",Inter,sans-serif;color:var(--mute);pointer-events:none}
+#load{position:absolute;inset:0;display:grid;place-items:center;font:600 18px "Inter Tight",Inter,system-ui,sans-serif;color:var(--mute);pointer-events:none}
 #tip{position:absolute;pointer-events:none;background:#0b0d0f;color:#eef1f3;font-size:12px;padding:3px 6px;border-radius:3px;display:none;white-space:nowrap}
 #mode{position:absolute;top:10px;right:12px;font-size:13px;color:var(--mute);text-align:right}
 kbd{font:12px Inter;border:1px solid var(--line);border-radius:3px;padding:0 4px}
