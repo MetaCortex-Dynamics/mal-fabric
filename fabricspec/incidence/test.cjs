@@ -2,6 +2,7 @@
 // Offline checks of the incidence tools on the made-up example. No device access.
 const a=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path'),cp=require('node:child_process'),os=require('node:os')
 const lib=require('./index.cjs'),here=__dirname,ex=f=>path.join(here,'example',f)
+cp.execFileSync(process.execPath,[path.join(here,'build-replay.cjs'),'--check'])
 const committed=fs.readFileSync(ex('physical.json'))
 cp.execFileSync(process.execPath,[ex('generate.cjs')])
 a.ok(committed.equals(fs.readFileSync(ex('physical.json'))),'example netlist regenerates byte for byte')

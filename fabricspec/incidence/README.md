@@ -4,7 +4,7 @@ Look at a placed FPGA netlist in 3D and check what a proposed move would break. 
 
 ## Open the viewer
 
-Open [viewer/index.html](viewer/index.html) in a current browser. It loads the [made-up example](example/), with four ring oscillators on the vertices of a tetrahedron and six joins on its edges. If your browser blocks local files, use **Data** to open `example/viewer.json`.
+Open [viewer/index.html](viewer/index.html) in a current browser. It loads the [made-up example](example/), with four ring oscillators on the vertices of a tetrahedron and six joins on its edges. The example and manual file imports both require source replay. When automatic loading is blocked on a local file URL, select the three files in `example/` and enter its options, `{"excludeNets":[11],"seeds":["ring1_sync"],"pins":"D+CE","clockNet":11}`. Then select **Replay sources**.
 
 - **Color by** shows who fixed each cell's site (a user constraint, packing with a constrained flip-flop, or the placer), along with tier, pair, wire span, cell type or reach.
 - **Explode** lifts cells by tier or by reach. **Unfold** plays the tiers in order.
@@ -15,7 +15,9 @@ Open [viewer/index.html](viewer/index.html) in a current browser. It loads the [
 
     node cli.cjs viewer path/to/physical.json out.json --groups groups.json --exclude-net 11 --seeds a,b --pins D+CE --clock-net 11
 
-`groups.json` names the source cells of each group, for example the stages of one oscillator, as in [example/groups.json](example/groups.json). `--exclude-net` leaves a global net out of the meeting test, normally the main clock. `--seeds` and `--pins` set the reach reading. Open `out.json` with **Data** in the viewer.
+`groups.json` names the source cells of each group, for example the stages of one oscillator, as in [example/groups.json](example/groups.json). `--exclude-net` leaves a global net out of the meeting test, normally the main clock. `--seeds` and `--pins` set the reach reading. Select `out.json`, the original physical file and the groups file in the viewer. Enter the same options as JSON. For the command above, use `{"excludeNets":[11],"seeds":["a","b"],"pins":"D+CE","clockNet":11}`. A blank options box uses the CLI defaults. If the CLI ran without groups, leave the groups field empty. Select **Replay sources**.
+
+The viewer computes the source byte digest, rebuilds the complete export, and compares every decoded field, including the receiver for each pair. Only a successful comparison displays the rebuilt placement. Changing an input clears the previous scene and requires a new replay. An export alone cannot supply a witnessed solid.
 
     node cli.cjs moves path/to/physical.json moves.json
 
@@ -42,6 +44,8 @@ inc.mapToSolid([[1, 2], [1, 3], [1, 4], [2, 3], [2, 4], [3, 4]])
 **Solids.** The solids are the tetrahedron, octahedron, cube and icosahedron. If the pairs do not form one of them, the result is null.
 
 ## Check
+
+After editing the incidence library or the shared projection builder, regenerate the browser core with `node build-replay.cjs`. The normal incidence test checks it against both sources.
 
     node test.cjs
 

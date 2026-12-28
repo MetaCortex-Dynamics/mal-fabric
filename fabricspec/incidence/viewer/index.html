@@ -50,13 +50,28 @@ input[type=range]{width:100%}
 kbd{font:12px Inter;border:1px solid var(--line);border-radius:3px;padding:0 4px}
 @media(max-width:900px){#app{grid-template-columns:1fr;grid-template-rows:58vh auto;height:auto}body{overflow:auto}aside{order:2;border-right:0;border-top:1px solid var(--line)}#stage{order:1;height:58vh}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
+#app:not([data-replayed]) #viewControls,
+#app:not([data-replayed]) #stage > :not(#load){display:none!important}
+#app[data-replayed] #load{display:none}
+#replayInputs label{display:block;margin:.55em 0}
+#replayInputs input,#replayInputs textarea{display:block;width:100%}
+#replayStatus{margin:.7em 0;font-weight:600}
 </style>
 </head>
 <body>
 <div id="app">
 <aside>
 <h1>Incidence model</h1>
-<p class="src" id="src">Loading placement…</p>
+<section id="replayInputs" aria-label="Source replay">
+<label>Viewer export<input type="file" id="file" accept=".json,application/json"></label>
+<label>Placed netlist<input type="file" id="physical" accept=".json,application/json"></label>
+<label>Original groups, if used<input type="file" id="groups" accept=".json,application/json"></label>
+<label>Original replay options (JSON)<textarea id="options" rows="2" placeholder="{}"></textarea></label>
+<div class="seg"><button id="replay" disabled>Replay sources</button><button id="example">Load example</button></div>
+<p role="status" aria-live="polite" id="replayStatus">Waiting for source replay.</p>
+</section>
+<div id="viewControls">
+<p class="src" id="src"></p>
 <div class="figs" id="figs"></div>
 
 <h2>Color by</h2>
@@ -94,12 +109,10 @@ kbd{font:12px Inter;border:1px solid var(--line);border-radius:3px;padding:0 4px
 </div>
 <p class="src" id="moveCount"></p>
 
-<h2>Data</h2>
-<p class="src">Load a file made by <code>node cli.cjs viewer</code> from your own placed netlist.</p>
-<input type="file" id="file" accept=".json,application/json">
+</div>
 </aside>
 <main id="stage">
-<div id="load">Loading placement…</div>
+<div id="load">Awaiting source replay</div>
 <div id="mode"></div>
 <div id="tip"></div>
 <div id="hud"><div id="info"></div><div id="breaks"></div></div>
@@ -107,6 +120,8 @@ kbd{font:12px Inter;border:1px solid var(--line);border-radius:3px;padding:0 4px
 </div>
 <script src="vendor/three.min.js"></script>
 <script src="vendor/OrbitControls.js"></script>
+<script src="replay-core.js"></script>
+<script src="source-replay.js"></script>
 <script>
 {
 const $=s=>document.querySelector(s), esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))
@@ -137,11 +152,75 @@ const TIERC=['#4a5058','#4fa3ff','#3ccf91','#ffb547']
 const TYPEC=['#8fb3d9','#e0e6ea','#d98f5c','#b07fd9','#d9dee3','#e8251a','#666']
 
 // ---------- load ----------
-async function fetchJSON(url){const r=await fetch(url);const rd=r.body.getReader();let got=0,parts=[]
- for(;;){const {done,value}=await rd.read();if(done)break;parts.push(value);got+=value.length;$('#load').textContent='Loading placement… '+(got/1e6).toFixed(1)+' MB'}
- return JSON.parse(await new Blob(parts).text())}
-fetchJSON('../example/viewer.json').then(init).catch(e=>{$('#load').textContent='Open a file below (browsers block local fetch for some pages): '+e.message})
-$('#file').addEventListener('change',async e=>{const f=e.target.files[0];if(!f)return;$('#load').style.display='grid';try{init(JSON.parse(await f.text()))}catch(err){$('#load').textContent='Not a viewer file: '+err.message}})
+let revision = 0
+const app = $('#app')
+const statusLine = $('#replayStatus')
+function invalidate(message) {
+ revision++
+ delete app.dataset.replayed
+ statusLine.textContent = message
+ $('#replay').disabled = !($('#file').files[0] && $('#physical').files[0])
+ for (const object of [mesh,ground,gridLines,bands,geo,links,selLines,longLines]) {
+  if (!object) continue
+  scene.remove(object)
+  object.traverse(child => {
+   child.geometry?.dispose()
+   if (child.material) {
+    child.material.map?.dispose()
+    child.material.dispose()
+   }
+   if (child.isInstancedMesh) child.dispose()
+  })
+ }
+ mesh=ground=gridLines=bands=geo=links=selLines=longLines=null
+ D=null; geoPorts=[]; geoCorr=[]; portSph=corrSph=null
+ sel.clear(); bad.clear(); selCorr=selPort=down=drag=null; controls.enabled=true
+ $('#info').textContent=''; $('#breaks').textContent=''; $('#moveCount').textContent=''
+ $('#tip').style.display='none'; $('#find').value=''
+ return revision
+}
+async function admit(ticket, getInputs) {
+ try {
+  const {saved,physical,groups,options} = await getInputs()
+  if (ticket !== revision) return
+  const rebuilt = await SourceReplay.compare(saved,physical,groups,options)
+  if (ticket !== revision) return
+  if (!rebuilt) {
+   statusLine.textContent='NOT-SAME · Export differs from source replay. Solid withheld.'
+   return
+  }
+  init(rebuilt)
+  app.dataset.replayed='true'
+  statusLine.textContent=rebuilt.solid
+    ? 'IF_THEN · Witnessed ' + rebuilt.solid.solid + ' · ' + rebuilt.lanes.length + ' exact pair receivers.'
+    : 'IF_THEN · Export matches source replay. No matched solid.'
+ } catch (err) {
+  if (ticket === revision) invalidate('MAYBE · Replay incomplete. ' + err.message)
+ }
+}
+function manualReplay() {
+ const saved=$('#file').files[0], physical=$('#physical').files[0], groups=$('#groups').files[0]
+ const ticket=invalidate('Replaying selected sources…')
+ if (!saved || !physical) return
+ admit(ticket, () => ({saved,physical,groups,options:SourceReplay.options($('#options').value)}))
+}
+async function exampleFile(name) {
+ const response=await fetch('../example/'+name)
+ if (!response.ok) throw Error('Cannot read example ' + name)
+ return new File([await response.arrayBuffer()],name)
+}
+function exampleReplay() {
+ for (const id of ['#file','#physical','#groups','#options']) $(id).value=''
+ const ticket=invalidate('Replaying example sources…')
+ admit(ticket,async () => {
+  const [saved,physical,groups]=await Promise.all(['viewer.json','physical.json','groups.json'].map(exampleFile))
+  return {saved,physical,groups,options:{excludeNets:[11],seeds:['ring1_sync'],pins:'D+CE',clockNet:11}}
+ })
+}
+for (const id of ['#file','#physical','#groups']) $(id).onchange=() => invalidate('MAYBE · Replay the selected sources to display the placement and solid.')
+$('#options').oninput=() => invalidate('MAYBE · Replay the changed options.')
+$('#replay').onclick=manualReplay
+$('#example').onclick=exampleReplay
 
 function init(d){
  D=d;const c=d.cells;N=c.name.length
@@ -168,7 +247,7 @@ function init(d){
  ;(d.ports||[]).forEach((p,k)=>{for(const i of p.cells)if(i>=0)portOf[i]=k})
  occ.clear();for(let i=0;i<N;i++)occAdd(i)
  moves.length=0;undoStack.length=0;sel.clear()
- build();figures();chart();refresh();$('#load').style.display='none'
+ build();figures();chart();refresh()
  const m=d.meta||{}
  $('#src').innerHTML='Source <code>'+esc(m.source||'?')+'</code>, sha256 <code>'+esc((m.sha256||'').slice(0,12))+'</code>. '+esc(N.toLocaleString())+' placed cells, '+esc((m.edges||0).toLocaleString())+' incidences'+(m.geometryCommit?', geometry at <code>'+esc(m.geometryCommit.slice(0,12))+'</code>':'')+'. Groups and pairs are numbered from 1.'
 }
@@ -312,7 +391,7 @@ function pickPort(k){sel.clear();selCorr=null;selPort=k;for(const i of D.ports[k
 const ray=new THREE.Raycaster(),ndc=new THREE.Vector2(),plane=new THREE.Plane(new THREE.Vector3(0,1,0),0)
 function setNdc(e){const r=renderer.domElement.getBoundingClientRect();ndc.set((e.clientX-r.left)/r.width*2-1,-(e.clientY-r.top)/r.height*2+1);ray.setFromCamera(ndc,camera)}
 function hitCell(){const h=ray.intersectObject(mesh);return h.length?h[0].instanceId:null}
-function hitGeo(){if(!geo.visible||!corrSph)return null;const h=ray.intersectObjects([corrSph,portSph]);if(!h.length)return null;return{kind:h[0].object===corrSph?'c':'p',k:h[0].instanceId}}
+function hitGeo(){if(!geo?.visible||!corrSph)return null;const h=ray.intersectObjects([corrSph,portSph]);if(!h.length)return null;return{kind:h[0].object===corrSph?'c':'p',k:h[0].instanceId}}
 function tileAt(){const p=new THREE.Vector3();if(!ray.ray.intersectPlane(plane,p))return null;return[Math.round(p.x+W/2),Math.round(p.z+H/2)]}
 let down=null,drag=null
 renderer.domElement.addEventListener('pointerdown',e=>{setNdc(e);down={x:e.clientX,y:e.clientY};const i=hitCell()
@@ -342,7 +421,7 @@ function shift(dx,dy){
 }
 function log(d){moves.push(d);$('#moveCount').textContent=undoStack.length+' move'+(undoStack.length===1?'':'s')+' applied. '+movedCount()+' cells off their receipt site.'}
 const movedCount=()=>{let n=0;for(let i=0;i<N;i++)if(X[i]!==X0[i]||Y[i]!==Y0[i]||Z[i]!==Z0[i])n++;return n}
-document.addEventListener('keydown',e=>{if(e.target.tagName==='INPUT')return
+document.addEventListener('keydown',e=>{if(!D||['INPUT','TEXTAREA'].includes(e.target.tagName))return
  if(e.key==='Escape'){sel.clear();selCorr=selPort=null;refresh();info();return}
  if((e.ctrlKey||e.metaKey)&&e.key==='z'){e.preventDefault();undo();return}
  if(e.key==='m'){toggleMove();return}
@@ -394,7 +473,7 @@ $('#find').addEventListener('input',e=>{const q=e.target.value.trim().toLowerCas
 toggleMove();toggleMove()
 
 function loop(){requestAnimationFrame(loop);controls.update();renderer.render(scene,camera)}
-resize();loop()
+resize();loop();exampleReplay()
 }
 </script>
 </body>
